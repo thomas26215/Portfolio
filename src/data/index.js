@@ -440,6 +440,3 @@ export const orderedProjects = [
   ...projects.filter(p => p.featured && !p.saas),
   ...projects.filter(p => !p.featured && !p.saas).sort(byRecency),
 ]
-
-// Temporaire : encore lu par les anciennes pages, retiré avec leur refonte
-export const statusColors = { prod:'#baf2d8', wip:'#fbbf24', done:'#94a3b8' }
