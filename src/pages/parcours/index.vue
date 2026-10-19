@@ -2,7 +2,7 @@
   <div class="parcours-page">
     <PageHero
       eyebrow="Parcours"
-      title="Formation & expériences"
+      title="Formation & *expériences*"
       lead="Trois ans de BUT Informatique à l'IUT2 de Grenoble, jalonnés de projets et de deux stages en entreprise."
     />
 
@@ -24,7 +24,7 @@
         <ol class="timeline">
           <li v-for="item in items" :key="item.id" v-reveal class="tl-item" :class="{ current: item.current }">
             <span class="tl-marker" aria-hidden="true"><Icon :name="item.icon" :size="18" /></span>
-            <article class="tl-card">
+            <article v-spotlight class="tl-card">
               <p class="tl-period">
                 <Icon name="calendar" :size="14" />
                 {{ item.period }}
@@ -149,10 +149,12 @@ const hasProjects = sem => semestersWithProjects.has(sem)
 }
 
 .tl-card {
-  padding: var(--space-5) 22px;
+  position: relative;
+  isolation: isolate;
+  padding: var(--space-5) var(--space-6);
   border-radius: var(--r-lg);
   border: 1px solid var(--border);
-  background: var(--fill-1);
+  background: linear-gradient(180deg, var(--fill-2), transparent 60%), var(--surface);
   transition: border-color 0.2s, background-color 0.2s;
 }
 .tl-card:hover {

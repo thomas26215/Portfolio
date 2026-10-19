@@ -1,7 +1,7 @@
 <template>
   <section class="not-found container">
     <p class="nf-code" aria-hidden="true">404</p>
-    <h1 class="page-title">{{ title }}</h1>
+    <h1 class="page-title"><Emphasis :text="title" /></h1>
     <p class="lead">{{ message }}</p>
     <div class="nf-actions">
       <RouterLink to="/" class="btn btn-primary">
@@ -15,9 +15,10 @@
 <script setup>
 import { RouterLink } from 'vue-router'
 import Icon from '@/core/components/Icon.vue'
+import Emphasis from '@/core/components/Emphasis.vue'
 
 defineProps({
-  title:   { type: String, default: 'Page introuvable' },
+  title:   { type: String, default: 'Page *introuvable*' },
   message: { type: String, default: "La page que vous cherchez n'existe pas ou a été déplacée." },
 })
 </script>
@@ -27,18 +28,17 @@ defineProps({
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 18px;
+  gap: var(--space-5);
   padding-top: calc(var(--nav-h) + clamp(56px, 10vw, 120px));
   padding-bottom: var(--section-y);
   text-align: center;
 }
 .nf-code {
-  padding-right: 0.08em;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-size: clamp(5rem, 16vw, 9rem);
-  line-height: 0.9;
-  background: linear-gradient(120deg, var(--text-1) 20%, var(--accent));
+  font-size: clamp(6rem, 20vw, 12rem);
+  font-weight: 700;
+  line-height: 0.85;
+  letter-spacing: -0.07em;
+  background: var(--grad-text);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;

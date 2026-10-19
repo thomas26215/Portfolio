@@ -2,7 +2,7 @@
   <div class="contact-page">
     <PageHero
       eyebrow="Contact"
-      title="Travaillons ensemble"
+      title="Travaillons *ensemble*"
       :lead="profile.availability.summary || 'Le plus simple pour me joindre : le formulaire ci-dessous, ou directement par email.'"
     />
 
@@ -228,9 +228,9 @@ const { copied, copy } = useCopy()
   border-radius: var(--r-xl);
 }
 .form-title {
-  font-family: var(--font-serif);
-  font-weight: 400;
   font-size: var(--fs-h3);
+  font-weight: 650;
+  letter-spacing: -0.035em;
 }
 .form-intro {
   margin: var(--space-2) 0 30px;
