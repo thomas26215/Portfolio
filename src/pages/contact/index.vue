@@ -1,309 +1,495 @@
 <template>
-  <main>
-    <div class="page-hero">
-      <div class="page-hero-bg"></div>
-      <div class="container">
-        <div class="section-label animate-up">Contact</div>
-        <h1 class="page-title animate-up d1">Travaillons ensemble</h1>
-        <p class="page-sub animate-up d2">Disponible pour des collaborations, projets freelance, ou une alternance à partir de juillet 2026.</p>
-      </div>
-    </div>
+  <div class="contact-page">
+    <PageHero
+      eyebrow="Contact"
+      title="Travaillons ensemble"
+      :lead="profile.availability.summary || 'Le plus simple pour me joindre : le formulaire ci-dessous, ou directement par email.'"
+    />
 
-    <div class="container main-grid">
-      <!-- Left: form -->
-      <div class="form-col">
-        <div class="form-card animate-up d1">
-          <div class="form-title">Envoyer un message</div>
+    <div class="container layout">
+      <section v-reveal="160" class="card form-card" aria-labelledby="form-title">
+        <h2 id="form-title" class="form-title">Écrire un message</h2>
+        <p class="form-intro">
+          En validant, votre messagerie va s'ouvrir avec le message prêt à être envoyé à
+          <strong>{{ profile.email }}</strong>.
+        </p>
 
+        <form class="form" novalidate @submit.prevent="submit">
           <div class="field-row">
-            <div class="field-group">
-              <label class="field-label">Prénom &amp; nom</label>
-              <input v-model="form.name" class="field-input" placeholder="Jean Dupont" />
+            <div class="field">
+              <label for="c-name" class="field-label">Votre nom</label>
+              <input
+                id="c-name"
+                v-model.trim="form.name"
+                class="input"
+                autocomplete="name"
+                placeholder="Jean Dupont"
+                required
+                :aria-invalid="showErrors && !!errors.name"
+                :aria-describedby="showErrors && errors.name ? 'c-name-error' : undefined"
+              />
+              <p v-if="showErrors && errors.name" id="c-name-error" class="field-error">{{ errors.name }}</p>
             </div>
-            <div class="field-group">
-              <label class="field-label">Email</label>
-              <input v-model="form.email" type="email" class="field-input" placeholder="jean@exemple.com" />
+
+            <div class="field">
+              <label for="c-email" class="field-label">Votre email</label>
+              <input
+                id="c-email"
+                v-model.trim="form.email"
+                type="email"
+                inputmode="email"
+                class="input"
+                autocomplete="email"
+                placeholder="jean.dupont@exemple.fr"
+                required
+                :aria-invalid="showErrors && !!errors.email"
+                :aria-describedby="showErrors && errors.email ? 'c-email-error' : undefined"
+              />
+              <p v-if="showErrors && errors.email" id="c-email-error" class="field-error">{{ errors.email }}</p>
             </div>
           </div>
 
-          <div class="field-group">
-            <label class="field-label">Sujet</label>
-            <div class="subject-chips">
-              <button
-                v-for="subj in subjects"
-                :key="subj"
-                class="subj-chip"
-                :class="{ active: form.subject === subj }"
-                @click="form.subject = subj"
-              >{{ subj }}</button>
+          <fieldset class="field">
+            <legend class="field-label">Sujet <span class="optional">(facultatif)</span></legend>
+            <div class="options">
+              <label v-for="s in subjects" :key="s" class="option" :class="{ checked: form.subject === s }">
+                <input v-model="form.subject" type="radio" name="subject" :value="s" class="sr-only" />
+                <span>{{ s }}</span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="field">
+            <label for="c-message" class="field-label">Message</label>
+            <textarea
+              id="c-message"
+              v-model="form.message"
+              class="input textarea"
+              rows="7"
+              :maxlength="MAX_LENGTH"
+              placeholder="Décrivez votre projet ou votre demande…"
+              required
+              :aria-invalid="showErrors && !!errors.message"
+              aria-describedby="c-message-meta"
+            ></textarea>
+            <div id="c-message-meta" class="field-meta">
+              <span v-if="showErrors && errors.message" class="field-error">{{ errors.message }}</span>
+              <span class="counter">{{ form.message.length }} / {{ MAX_LENGTH }}</span>
             </div>
           </div>
 
-          <div class="field-group">
-            <label class="field-label">Message</label>
-            <textarea v-model="form.message" class="field-textarea" rows="6" placeholder="Décrivez votre projet ou votre demande…"></textarea>
-          </div>
-
-          <Transition name="fade">
-            <div v-if="sent" class="success-msg">
-              <span class="success-icon">✅</span>
-              Message envoyé ! Je vous répondrai sous 48h.
-            </div>
-          </Transition>
-
-          <button v-if="!sent" class="btn-primary send-btn" :disabled="!canSend" @click="handleSend">
-            Envoyer le message ↗
+          <button type="submit" class="btn btn-primary btn-lg submit">
+            <Icon name="send" :size="18" /> Ouvrir dans ma messagerie
           </button>
-        </div>
-      </div>
 
-      <!-- Right: info -->
-      <aside class="info-col">
-        <!-- Status -->
-        <div class="status-card animate-up d1">
-          <div class="sc-left">
-            <div class="sc-dot"></div>
+          <div v-if="opened" class="notice" role="status">
+            <Icon name="check" :size="18" :stroke-width="2.25" />
+            <p>
+              Votre messagerie va s'ouvrir avec le message pré-rempli : il ne reste qu'à l'envoyer.
+              Rien ne s'ouvre&nbsp;? Écrivez-moi directement à <strong>{{ profile.email }}</strong>.
+            </p>
+            <button type="button" class="btn btn-ghost" @click="copy(profile.email)">
+              <Icon :name="copied ? 'check' : 'copy'" :size="16" />
+              {{ copied ? 'Email copié !' : 'Copier l’email' }}
+            </button>
           </div>
+        </form>
+      </section>
+
+      <aside class="side">
+        <div v-if="profile.status.label" v-reveal="200" class="card status-card">
+          <span class="live-dot" aria-hidden="true"></span>
           <div>
-            <div class="sc-title">Actuellement en stage</div>
-            <div class="sc-sub">APIX Analytics · Grenoble · Mars – Juin 2026</div>
+            <p class="status-label">{{ profile.status.label }}</p>
+            <p v-if="profile.status.detail" class="status-detail">{{ profile.status.detail }}</p>
           </div>
         </div>
 
-        <!-- Coords -->
-        <div class="info-card animate-up d2">
-          <div class="info-card-title">Coordonnées</div>
-          <a :href="`mailto:${profile.email}`" class="coord-row">
-            <div class="coord-icon">✉️</div>
-            <div>
-              <div class="coord-name">Email</div>
-              <div class="coord-val">{{ profile.email }}</div>
-            </div>
-          </a>
-          <a :href="profile.github" target="_blank" class="coord-row">
-            <div class="coord-icon">⬡</div>
-            <div>
-              <div class="coord-name">GitHub</div>
-              <div class="coord-val">github.com/thomas26215</div>
-            </div>
-          </a>
-          <a :href="profile.linkedin" target="_blank" class="coord-row">
-            <div class="coord-icon">💼</div>
-            <div>
-              <div class="coord-name">LinkedIn</div>
-              <div class="coord-val">linkedin.com/in/thomas-venouil</div>
-            </div>
-          </a>
-          <a :href="profile.website" target="_blank" class="coord-row">
-            <div class="coord-icon">🌐</div>
-            <div>
-              <div class="coord-name">Site</div>
-              <div class="coord-val">liftconnect.eu</div>
-            </div>
-          </a>
+        <div v-reveal="260" class="card side-card">
+          <h2 class="mini-title">Contact direct</h2>
+          <div class="email-box">
+            <a :href="`mailto:${profile.email}`" class="email-link">
+              <Icon name="mail" :size="18" /><span>{{ profile.email }}</span>
+            </a>
+            <button
+              type="button"
+              class="icon-btn"
+              :aria-label="copied ? 'Email copié' : 'Copier l’email'"
+              :title="copied ? 'Email copié' : 'Copier l’email'"
+              @click="copy(profile.email)"
+            >
+              <Icon :name="copied ? 'check' : 'copy'" :size="16" />
+            </button>
+          </div>
+          <ul class="channels">
+            <li v-for="c in channels" :key="c.label">
+              <a :href="c.href" target="_blank" rel="noopener noreferrer" class="channel">
+                <span class="channel-icon"><Icon :name="c.icon" :size="18" /></span>
+                <span class="channel-text">
+                  <span class="channel-label">{{ c.label }}</span>
+                  <span class="channel-value">{{ c.value }}</span>
+                </span>
+                <Icon name="arrow-up-right" :size="16" class="channel-arrow" />
+              </a>
+            </li>
+            <li v-if="profile.cv">
+              <a :href="profile.cv" download class="channel">
+                <span class="channel-icon"><Icon name="download" :size="18" /></span>
+                <span class="channel-text">
+                  <span class="channel-label">CV</span>
+                  <span class="channel-value">Télécharger le CV (PDF)</span>
+                </span>
+              </a>
+            </li>
+          </ul>
         </div>
 
-        <!-- Disponibilités -->
-        <div class="info-card animate-up d3">
-          <div class="info-card-title">Disponibilités</div>
-          <div class="avail-row">
-            <div class="avail-dot green"></div>
-            <div>
-              <div class="avail-title">Projets freelance</div>
-              <div class="avail-sub">Possible en parallèle du stage</div>
-            </div>
-          </div>
-          <div class="avail-row">
-            <div class="avail-dot yellow"></div>
-            <div>
-              <div class="avail-title">Alternance / Poste</div>
-              <div class="avail-sub">Disponible à partir de juillet 2026</div>
-            </div>
-          </div>
-          <div class="avail-row">
-            <div class="avail-dot green"></div>
-            <div>
-              <div class="avail-title">Collaboration open-source</div>
-              <div class="avail-sub">Toujours partant !</div>
-            </div>
-          </div>
+        <div v-if="profile.availability.items.length" v-reveal="320" class="card side-card">
+          <h2 class="mini-title">Disponibilités</h2>
+          <ul class="avail">
+            <li v-for="a in profile.availability.items" :key="a.label" :class="`avail-${a.state}`">
+              <span class="avail-dot" aria-hidden="true"></span>
+              <div>
+                <p class="avail-title">{{ a.label }}</p>
+                <p class="avail-detail">{{ a.detail }}</p>
+              </div>
+            </li>
+          </ul>
         </div>
       </aside>
     </div>
 
-    <footer class="footer">
-      <div class="container footer-inner">
-        <span class="footer-name">Thomas Venouil · 2026</span>
-        <div class="footer-links">
-          <a :href="profile.github" target="_blank">GitHub</a>
-          <a :href="profile.linkedin" target="_blank">LinkedIn</a>
-          <RouterLink to="/">À propos</RouterLink>
-        </div>
-      </div>
-    </footer>
-  </main>
+    <p class="sr-only" aria-live="polite">{{ copied ? 'Adresse email copiée dans le presse-papiers' : '' }}</p>
+  </div>
 </template>
 
 <script setup>
-import { ref, reactive, computed } from 'vue'
-import { RouterLink } from 'vue-router'
+import { ref, reactive, computed, nextTick } from 'vue'
+import Icon from '@/core/components/Icon.vue'
+import PageHero from '@/core/components/PageHero.vue'
+import { useCopy } from '@/core/composables/useCopy.js'
 import { profile } from '@/data'
 
+// Au-delà, certains clients mail tronquent les liens mailto:
+const MAX_LENGTH = 1500
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.\p{L}{2,}$/u
+
 const subjects = ['Opportunité pro', 'Collaboration', 'Question technique', 'Autre']
+const channels = [
+  { label: 'LinkedIn', icon: 'linkedin', href: profile.linkedin },
+  { label: 'GitHub',   icon: 'github',   href: profile.github },
+  { label: 'Site',     icon: 'globe',    href: profile.website },
+].map(c => ({ ...c, value: c.href.replace(/^https?:\/\/(www\.)?/, '') }))
 
 const form = reactive({ name: '', email: '', subject: '', message: '' })
-const sent = ref(false)
+const showErrors = ref(false)
+const opened = ref(false)
 
-const canSend = computed(() => form.name && form.email && form.message)
+const errors = computed(() => ({
+  name: form.name ? '' : 'Indiquez votre nom.',
+  email: !form.email
+    ? 'Indiquez votre email, pour que je puisse vous répondre.'
+    : EMAIL_PATTERN.test(form.email) ? '' : 'Cet email ne semble pas valide (ex. jean.dupont@exemple.fr).',
+  message: form.message.trim().length >= 10 ? '' : 'Votre message doit contenir au moins 10 caractères.',
+}))
 
-function handleSend() {
-  if (!canSend.value) return
-  // In production: call an API or mailto
-  sent.value = true
+async function submit() {
+  showErrors.value = true
+  const firstInvalid = ['name', 'email', 'message'].find(k => errors.value[k])
+  if (firstInvalid) {
+    await nextTick()
+    document.getElementById(`c-${firstInvalid}`)?.focus()
+    return
+  }
+  const subject = `[Portfolio] ${form.subject || 'Prise de contact'} — ${form.name}`
+  const body = `${form.message.trim()}\n\n${form.name}\n${form.email}`
+  window.location.href = `mailto:${profile.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`
+  opened.value = true
 }
+
+const { copied, copy } = useCopy()
 </script>
 
 <style scoped>
-main { padding-top: var(--nav-h); }
-
-.page-hero {
-  position: relative; padding: 60px 0 40px;
-  border-bottom: 1px solid var(--border-soft); overflow: hidden;
-}
-.page-hero-bg {
-  position: absolute; inset: 0;
-  background: radial-gradient(ellipse 50% 80% at 5% 50%, rgba(34,59,101,0.5), transparent);
-  pointer-events: none;
-}
-.section-label { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--secondary); opacity: 0.8; margin-bottom: 10px; }
-.page-title { font-family: var(--font-serif); font-size: 3rem; color: var(--title-text); letter-spacing: -0.02em; margin-bottom: 12px; }
-.page-sub { font-size: 0.9rem; color: rgba(255,255,255,0.4); max-width: 500px; line-height: 1.6; }
-
-.main-grid {
-  display: grid; grid-template-columns: 1fr 320px;
-  gap: 40px; padding: 40px 24px 60px; align-items: start;
+.contact-page {
+  padding-bottom: var(--section-y);
 }
 
-/* Form */
+.layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  align-items: start;
+  gap: clamp(var(--space-6), 4vw, var(--space-8));
+}
+
+/* Formulaire */
 .form-card {
-  background: var(--card-glass); border: 1px solid var(--border-soft);
-  border-radius: var(--radius); padding: 32px 32px;
-  backdrop-filter: blur(20px); display: flex; flex-direction: column; gap: 22px;
+  padding: clamp(var(--space-6), 4vw, var(--space-8));
+  border-radius: var(--r-xl);
 }
-.form-title { font-family: var(--font-serif); font-size: 1.4rem; color: var(--title-text); }
-
-.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.field-group { display: flex; flex-direction: column; gap: 7px; }
-.field-label { font-size: 0.72rem; font-weight: 600; color: rgba(255,255,255,0.4); }
-
-.field-input, .field-textarea {
-  background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.1);
-  border-radius: 10px; padding: 11px 14px;
-  color: #fff; font-size: 0.85rem; font-family: var(--font-sans);
-  transition: border-color 0.25s, box-shadow 0.25s; outline: none; resize: none;
+.form-title {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: var(--fs-h3);
 }
-.field-input:focus, .field-textarea:focus {
-  border-color: rgba(186,242,216,0.3);
-  box-shadow: 0 0 0 3px rgba(186,242,216,0.06);
+.form-intro {
+  margin: var(--space-2) 0 30px;
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--text-3);
 }
-.field-input::placeholder, .field-textarea::placeholder { color: rgba(255,255,255,0.2); }
-
-.subject-chips { display: flex; gap: 6px; flex-wrap: wrap; }
-.subj-chip {
-  padding: 6px 14px; border-radius: 20px; font-size: 0.75rem; font-weight: 600;
-  color: rgba(255,255,255,0.38); background: rgba(255,255,255,0.04);
-  border: 1px solid rgba(255,255,255,0.09);
-  cursor: pointer; transition: all 0.2s;
+.form-intro strong {
+  font-weight: 600;
+  color: var(--text-2);
 }
-.subj-chip.active { background: rgba(186,242,216,0.1); border-color: rgba(186,242,216,0.28); color: var(--secondary); }
-.subj-chip:hover:not(.active) { color: rgba(255,255,255,0.7); border-color: rgba(255,255,255,0.16); }
-
-.send-btn {
-  width: 100%; justify-content: center; padding: 14px;
-  font-size: 0.88rem;
-  opacity: 1; transition: opacity 0.2s, background 0.25s, transform 0.3s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.25s;
+.form {
+  display: grid;
+  gap: var(--space-6);
 }
-.send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
-
-.success-msg {
-  display: flex; align-items: center; gap: 10px;
-  padding: 14px 18px; border-radius: 12px;
-  background: rgba(186,242,216,0.07); border: 1px solid rgba(186,242,216,0.22);
-  color: var(--secondary); font-size: 0.85rem; font-weight: 500;
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
 }
-.success-icon { font-size: 1rem; }
+.optional {
+  font-weight: 400;
+  color: var(--text-3);
+}
+legend.field-label {
+  margin-bottom: 10px;
+}
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.option span {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 var(--space-4);
+  border-radius: var(--r-full);
+  border: 1px solid var(--border-strong);
+  background: var(--fill-1);
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-2);
+  cursor: pointer;
+  transition: color 0.2s, background-color 0.2s, border-color 0.2s;
+}
+.option:hover span {
+  border-color: var(--border-hover);
+  color: var(--text-1);
+}
+.option.checked span {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.option input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.textarea {
+  min-height: 170px;
+  resize: vertical;
+  line-height: 1.6;
+}
+.field-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+.counter {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+.submit {
+  justify-self: start;
+}
 
-.fade-enter-active, .fade-leave-active { transition: opacity 0.4s; }
-.fade-enter-from, .fade-leave-to { opacity: 0; }
+.notice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: var(--space-3);
+  padding: var(--space-4) 18px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--text-1);
+}
+.notice > .icon {
+  margin-top: 2px;
+  color: var(--accent);
+}
+.notice .btn {
+  grid-column: 2;
+  justify-self: start;
+}
 
-/* Info col */
-.info-col { display: flex; flex-direction: column; gap: 12px; }
-
+/* Colonne latérale */
+.side {
+  display: grid;
+  gap: var(--space-4);
+}
 .status-card {
-  display: flex; align-items: center; gap: 14px;
-  background: rgba(186,242,216,0.05); border: 1px solid rgba(186,242,216,0.2);
-  border-radius: var(--radius); padding: 18px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px var(--space-5);
+  border-color: var(--accent-border);
+  background: linear-gradient(135deg, var(--accent-soft), transparent 70%), var(--surface);
 }
-.sc-dot {
-  width: 10px; height: 10px; border-radius: 50%;
-  background: var(--secondary); box-shadow: 0 0 10px rgba(186,242,216,0.5);
-  flex-shrink: 0; animation: pulse 2s ease-in-out infinite;
+.status-label {
+  font-weight: 600;
+  color: var(--accent);
 }
-@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
-.sc-title { font-size: 0.85rem; font-weight: 600; color: var(--secondary); margin-bottom: 3px; }
-.sc-sub { font-size: 0.72rem; color: rgba(255,255,255,0.35); }
-
-.info-card {
-  background: var(--card-glass); border: 1px solid var(--border-soft);
-  border-radius: var(--radius); padding: 18px 20px;
-  backdrop-filter: blur(20px); display: flex; flex-direction: column; gap: 4px;
-}
-.info-card-title {
-  font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;
-  color: rgba(255,255,255,0.28); margin-bottom: 8px; padding-bottom: 8px;
-  border-bottom: 1px solid rgba(255,255,255,0.06);
+.status-detail {
+  font-size: var(--fs-sm);
+  color: var(--text-3);
 }
 
-.coord-row {
-  display: flex; align-items: center; gap: 10px;
-  padding: 9px 8px; border-radius: 9px; text-decoration: none;
-  transition: background 0.2s;
+.side-card {
+  padding: 22px;
 }
-.coord-row:hover { background: rgba(255,255,255,0.04); }
-.coord-icon {
-  width: 30px; height: 30px; border-radius: 8px;
-  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.07);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 0.82rem; flex-shrink: 0;
+.side-card .mini-title {
+  margin-bottom: 14px;
 }
-.coord-name { font-size: 0.62rem; color: rgba(255,255,255,0.28); margin-bottom: 1px; }
-.coord-val { font-size: 0.77rem; font-weight: 500; color: rgba(255,255,255,0.7); }
 
-.avail-row {
-  display: flex; align-items: flex-start; gap: 12px;
-  padding: 9px 8px;
+.email-box {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: 10px;
+  padding: var(--space-1) var(--space-1) var(--space-1) 14px;
+  border-radius: var(--r-md);
+  border: 1px solid var(--border-strong);
+  background: var(--fill-1);
+}
+.email-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+  min-height: var(--tap);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-1);
+  transition: color 0.2s;
+}
+.email-link span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.email-link .icon {
+  color: var(--accent);
+}
+.email-link:hover {
+  color: var(--accent);
+}
+
+.channels {
+  display: grid;
+  gap: 2px;
+}
+.channel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-inline: -10px;
+  padding: 10px;
+  border-radius: var(--r-md);
+  transition: background-color 0.2s;
+}
+.channel:hover {
+  background: var(--fill-2);
+}
+.channel-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-2);
+}
+.channel-text {
+  min-width: 0;
+}
+.channel-label {
+  display: block;
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
+.channel-value {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-1);
+}
+.channel-arrow {
+  margin-left: auto;
+  color: var(--text-3);
+  transition: color 0.2s, transform 0.25s var(--ease-out);
+}
+.channel:hover .channel-arrow {
+  color: var(--accent);
+  transform: translate(2px, -2px);
+}
+
+.avail {
+  display: grid;
+  gap: 14px;
+}
+.avail li {
+  display: flex;
+  gap: var(--space-3);
 }
 .avail-dot {
-  width: 8px; height: 8px; border-radius: 50%;
-  flex-shrink: 0; margin-top: 5px;
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  margin-top: 7px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
 }
-.avail-dot.green { background: var(--secondary); box-shadow: 0 0 8px rgba(186,242,216,0.4); }
-.avail-dot.yellow { background: #fbbf24; box-shadow: 0 0 8px rgba(251,191,36,0.3); }
-.avail-title { font-size: 0.8rem; font-weight: 600; color: rgba(255,255,255,0.75); margin-bottom: 2px; }
-.avail-sub { font-size: 0.7rem; color: rgba(255,255,255,0.3); }
+.avail-open .avail-dot {
+  background: var(--accent);
+}
+.avail-title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-1);
+}
+.avail-detail {
+  font-size: var(--fs-xs);
+  color: var(--text-3);
+}
 
-/* Footer */
-.footer { border-top: 1px solid var(--border-soft); padding: 24px 0; }
-.footer-inner { display: flex; align-items: center; justify-content: space-between; }
-.footer-name { font-size: 0.75rem; color: rgba(255,255,255,0.25); }
-.footer-links { display: flex; gap: 20px; }
-.footer-links a { font-size: 0.75rem; color: rgba(255,255,255,0.3); transition: color 0.2s; }
-.footer-links a:hover { color: rgba(255,255,255,0.65); }
-
-@media (max-width: 768px) {
-  .main-grid { grid-template-columns: 1fr; }
-  .field-row { grid-template-columns: 1fr; }
-  .page-title { font-size: 2.2rem; }
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 560px) {
+  .field-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 480px) {
+  .submit {
+    justify-self: stretch;
+  }
 }
 </style>
