@@ -1,18 +1,22 @@
 <template>
   <div v-reveal class="section-header">
-    <div>
+    <div class="section-header-text">
       <p v-if="eyebrow" class="eyebrow">{{ eyebrow }}</p>
-      <h2 :id="titleId" class="section-title">{{ title }}</h2>
+      <h2 :id="titleId" class="section-title"><Emphasis :text="title" /></h2>
+      <p v-if="lead" class="lead">{{ lead }}</p>
     </div>
     <slot />
   </div>
 </template>
 
 <script setup>
+import Emphasis from './Emphasis.vue'
+
 defineProps({
   eyebrow: { type: String, default: '' },
   title:   { type: String, required: true },
   titleId: { type: String, default: undefined },
+  lead:    { type: String, default: '' },
 })
 </script>
 
@@ -22,10 +26,12 @@ defineProps({
   align-items: flex-end;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: var(--space-4) var(--space-7);
-  margin-bottom: clamp(var(--space-7), 4vw, 44px);
+  gap: var(--space-5) var(--space-7);
+  margin-bottom: clamp(var(--space-8), 5vw, 56px);
 }
-.eyebrow {
-  margin-bottom: 14px;
+.section-header-text {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-5);
 }
 </style>

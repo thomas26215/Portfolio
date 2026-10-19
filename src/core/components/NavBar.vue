@@ -213,7 +213,7 @@ onBeforeUnmount(() => {
   top: 0;
   left: 0;
   height: 100%;
-  border-radius: var(--r-md);
+  border-radius: var(--r-full);
   background: var(--fill-3);
   box-shadow: inset 0 0 0 1px var(--border);
   opacity: 0;
@@ -230,7 +230,7 @@ onBeforeUnmount(() => {
   align-items: center;
   min-height: var(--tap);
   padding: 0 var(--space-4);
-  border-radius: var(--r-md);
+  border-radius: var(--r-full);
   font-size: var(--fs-sm);
   font-weight: 500;
   color: var(--text-2);

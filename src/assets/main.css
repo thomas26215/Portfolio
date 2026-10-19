@@ -1,7 +1,7 @@
 /* ═══════════════════════════════════════════════════════════
    Design system — portfolio Thomas Venouil
-   Palette héritée de LiftConnect : bleu nuit #091F44 + menthe #BAF2D8
-   Règle : les composants n'utilisent que ces jetons (aucune couleur en dur ailleurs).
+   Identité : bleu nuit (#091F44) + menthe (#BAF2D8), Inter + Instrument Serif.
+   Les composants n'utilisent que ces jetons (aucune couleur en dur ailleurs).
    ═══════════════════════════════════════════════════════════ */
 
 *, *::before, *::after {
@@ -11,68 +11,75 @@
 }
 
 :root {
-  /* ── Bleu nuit ── */
-  --navy-950: #061733;
-  --navy-900: #091F44;
-  --navy-850: #0B2349;
-  --navy-800: #0F2953;
-  --navy-700: #143260;
+  /* ── Bleu nuit, du plus profond au plus clair ── */
+  --navy-975: #030A19;   /* pied de page */
+  --navy-950: #050F24;   /* fond de page */
+  --navy-900: #091F44;   /* bleu nuit de la marque */
+  --navy-850: #0A1A38;   /* cartes */
+  --navy-800: #0E2348;   /* survol, champs */
+  --navy-700: #143060;
   --navy-600: #1A3B6E;
 
-  --bg:        var(--navy-900);
-  --surface:   var(--navy-800);
-  --surface-2: var(--navy-700);
+  --bg:        var(--navy-950);
+  --surface:   var(--navy-850);
+  --surface-2: var(--navy-800);
 
-  /* ── Neutres translucides (sur fond nuit) ── */
+  /* ── Neutres translucides ── */
   --fill-1: rgba(255, 255, 255, 0.025);
-  --fill-2: rgba(255, 255, 255, 0.04);
-  --fill-3: rgba(255, 255, 255, 0.07);
+  --fill-2: rgba(255, 255, 255, 0.045);
+  --fill-3: rgba(255, 255, 255, 0.08);
   --border:        rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.15);
-  --border-hover:  rgba(255, 255, 255, 0.26);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --border-hover:  rgba(255, 255, 255, 0.24);
 
-  /* ── Accent menthe ── */
+  /* ── Accent menthe, prolongé vers le bleu ciel pour les dégradés ── */
   --accent:        #BAF2D8;
-  --accent-hover:  #D4F8E8;
+  --accent-hover:  #D6FAEA;
   --accent-faint:  rgba(186, 242, 216, 0.05);
   --accent-soft:   rgba(186, 242, 216, 0.1);
   --accent-tint:   rgba(186, 242, 216, 0.16);
   --accent-border: rgba(186, 242, 216, 0.3);
-  --on-accent:     var(--navy-900);
+  --sky:           #8FC8FF;
+  --on-accent:     var(--navy-950);
+  --grad-text:     linear-gradient(100deg, var(--text-1) 0%, var(--accent) 45%, var(--sky) 100%);
 
-  /* ── Texte — contraste minimal mesuré : 4,71:1 (fond le plus clair : haut du dégradé LiftConnect)
-        text-1 ≥ 9,58:1 · text-2 ≥ 6,97:1 · text-3 ≥ 4,71:1 ── */
-  --text-1: #F4EDED;   /* titres */
-  --text-2: #C5CEDC;   /* texte courant */
-  --text-3: #9DAAC0;   /* méta, légendes */
-  --danger: #FCA5A5;   /* erreurs de formulaire (≥ 5,8:1) */
+  /* ── Texte — contrastes minimaux mesurés sur les fonds où chaque niveau est utilisé :
+        text-1 ≥ 7,46:1 · text-2 ≥ 5,43:1 · text-3 ≥ 4,72:1 (jamais sur un fond menthe) ── */
+  --text-1: #F4EDED;
+  --text-2: #C5CEDC;
+  --text-3: #9DAAC0;
+  --danger: #FCA5A5;
 
-  /* ── Effets ── */
-  --glow-accent: rgba(186, 242, 216, 0.1);
-  --glow-blue:   rgba(60, 110, 196, 0.3);
-  --scrim:       rgba(3, 10, 24, 0.6);
-  --nav-bg:       rgba(9, 31, 68, 0.5);
-  --nav-bg-solid: rgba(7, 24, 54, 0.92);
-  --shadow-card:   inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 18px 40px -24px rgba(0, 0, 0, 0.55);
-  --shadow-pop:    inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 30px 70px -30px rgba(0, 0, 0, 0.75);
-  --shadow-header: 0 18px 40px -18px rgba(0, 0, 0, 0.65);
-  --shadow-accent: 0 12px 32px -12px rgba(186, 242, 216, 0.6);
+  /* ── Lumières ── */
+  --glow-mint: rgba(186, 242, 216, 0.14);
+  --glow-sky:  rgba(64, 120, 255, 0.26);
+  --spot:        rgba(186, 242, 216, 0.09);
+  --spot-border: rgba(186, 242, 216, 0.55);
+  --scrim:       rgba(2, 7, 18, 0.62);
+  --nav-bg:       rgba(5, 15, 36, 0.55);
+  --nav-bg-solid: rgba(5, 15, 36, 0.92);
+  --shadow-card:   inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 20px 50px -30px rgba(0, 0, 0, 0.8);
+  --shadow-pop:    inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 34px 80px -34px rgba(0, 0, 0, 0.9);
+  --shadow-header: 0 18px 40px -18px rgba(0, 0, 0, 0.7);
+  --highlight:     inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  --shadow-accent: inset 0 1px 0 rgba(255, 255, 255, 0.6), 0 10px 30px -12px rgba(186, 242, 216, 0.65);
+  --on-accent-soft: rgba(5, 15, 36, 0.14);
   --ring:        0 0 0 4px rgba(186, 242, 216, 0.14);
   --ring-danger: 0 0 0 4px rgba(252, 165, 165, 0.16);
 
-  /* ── Typographie (rien sous 12 px, texte courant 15–16 px) ── */
-  --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
+  /* ── Typographie ── */
   --font-sans:  'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Instrument Serif', Georgia, 'Times New Roman', serif;
   --fs-xs:   0.75rem;    /* 12 px — méta */
   --fs-sm:   0.875rem;   /* 14 px — libellés */
   --fs-text: 0.9375rem;  /* 15 px — texte des cartes */
   --fs-base: 1rem;       /* 16 px — texte courant */
   --fs-md:   1.0625rem;  /* 17 px — paragraphes mis en avant */
   --fs-lg:   1.25rem;    /* 20 px */
-  --fs-h3:      clamp(1.75rem, 3vw, 2.25rem);
-  --fs-h2:      clamp(2.1rem, 4.5vw, 3.1rem);
-  --fs-h1:      clamp(2.75rem, 7vw, 4.75rem);
-  --fs-display: clamp(4.5rem, 11vw, 7.5rem);
+  --fs-h3:      clamp(1.5rem, 2.6vw, 2rem);
+  --fs-h2:      clamp(2.25rem, 5.2vw, 4rem);
+  --fs-h1:      clamp(3rem, 8vw, 6rem);
+  --fs-display: clamp(5rem, 13vw, 10.5rem);
 
   /* ── Espacements ── */
   --space-1:  4px;
@@ -85,15 +92,15 @@
   --space-8:  40px;
   --space-9:  48px;
   --space-10: 64px;
-  --section-y: clamp(72px, 11vw, 128px);
+  --section-y: clamp(80px, 12vw, 144px);
   --gutter:    clamp(20px, 5vw, 32px);
-  --container: 1120px;
+  --container: 1200px;
   --nav-h:     84px;
-  --tap:       44px;   /* zone tactile minimale */
+  --tap:       44px;
 
   /* ── Rayons ── */
   --r-md:   12px;
-  --r-lg:   18px;
+  --r-lg:   20px;
   --r-xl:   28px;
   --r-full: 999px;
 
@@ -118,6 +125,7 @@ body {
   color: var(--text-2);
   font-family: var(--font-sans);
   font-size: var(--fs-base);
+  font-optical-sizing: auto;
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -131,7 +139,7 @@ body::before {
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.05'/%3E%3C/svg%3E");
 }
 
 #app {
@@ -153,7 +161,7 @@ h1, h2, h3, h4 {
   color: var(--text-1);
   font-weight: 600;
   line-height: 1.2;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
   text-wrap: balance;
 }
 p {
@@ -191,11 +199,11 @@ img {
   outline-offset: 3px;
 }
 
-/* Halo + grille en haut de chaque page (jamais plus haut que la page elle-même) */
+/* Halo et grille en haut de chaque page (jamais plus haut que la page elle-même) */
 .bg-decor {
   position: absolute;
   inset: 0 0 auto 0;
-  height: min(1100px, 100%);
+  height: min(1200px, 100%);
   z-index: -1;
   pointer-events: none;
   overflow: hidden;
@@ -207,17 +215,18 @@ img {
   background-image:
     linear-gradient(var(--accent-faint) 1px, transparent 1px),
     linear-gradient(90deg, var(--accent-faint) 1px, transparent 1px);
-  background-size: 64px 64px;
-  -webkit-mask-image: radial-gradient(ellipse 75% 55% at 50% 0%, #000 15%, transparent 75%);
-  mask-image: radial-gradient(ellipse 75% 55% at 50% 0%, #000 15%, transparent 75%);
+  background-size: 72px 72px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 50% at 50% 0%, #000 10%, transparent 75%);
+  mask-image: radial-gradient(ellipse 70% 50% at 50% 0%, #000 10%, transparent 75%);
 }
 .bg-decor::after {
   content: '';
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(560px 420px at 88% 6%, var(--glow-accent), transparent 70%),
-    radial-gradient(760px 560px at 8% -4%, var(--glow-blue), transparent 70%);
+    radial-gradient(520px 380px at 80% 4%, var(--glow-mint), transparent 70%),
+    radial-gradient(820px 560px at 12% -8%, var(--glow-sky), transparent 70%),
+    radial-gradient(600px 300px at 50% 0%, var(--accent-faint), transparent 70%);
 }
 
 /* ── Mise en page ─────────────────────────────────────────── */
@@ -254,7 +263,7 @@ img {
   align-items: center;
   min-height: var(--tap);
   padding: 0 var(--space-4);
-  border-radius: var(--r-md);
+  border-radius: var(--r-full);
   background: var(--accent);
   color: var(--on-accent);
   font-weight: 600;
@@ -273,7 +282,7 @@ img {
   gap: var(--space-3);
   min-height: var(--tap);
   font-weight: 600;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.02em;
   color: var(--text-1);
 }
 .brand-mark {
@@ -286,51 +295,67 @@ img {
 .eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
+  min-height: 30px;
+  padding: 0 var(--space-3);
+  border-radius: var(--r-full);
+  border: 1px solid var(--border-strong);
+  background: var(--fill-2);
   font-size: var(--fs-xs);
   font-weight: 600;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--accent);
+  color: var(--text-2);
 }
 .eyebrow::before {
   content: '';
-  width: 20px;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.6;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 10px var(--accent);
 }
 
-.page-title {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: var(--fs-h1);
-  line-height: 1;
-  letter-spacing: -0.025em;
-  color: var(--text-1);
-}
-
+/* Titres : Inter très serré, un mot clé en Instrument Serif italique (balise <em>) */
+.page-title,
 .section-title {
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: var(--fs-h2);
-  line-height: 1.05;
-  letter-spacing: -0.02em;
+  font-family: var(--font-sans);
+  font-weight: 650;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
   color: var(--text-1);
+}
+.page-title {
+  font-size: var(--fs-h1);
+}
+.section-title {
+  font-size: var(--fs-h2);
+}
+.page-title em,
+.section-title em {
+  padding-right: 0.06em;
+  font-family: var(--font-serif);
+  font-size: 1.1em;
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  background: var(--grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .block-title {
-  font-family: var(--font-serif);
-  font-weight: 400;
   font-size: var(--fs-h3);
-  letter-spacing: -0.01em;
+  font-weight: 650;
+  letter-spacing: -0.035em;
   color: var(--text-1);
 }
 
 .lead {
-  max-width: 62ch;
-  font-size: clamp(var(--fs-base), 1.6vw, 1.125rem);
-  line-height: 1.7;
+  max-width: 60ch;
+  font-size: clamp(var(--fs-base), 1.6vw, 1.1875rem);
+  line-height: 1.65;
   color: var(--text-2);
 }
 
@@ -371,13 +396,14 @@ img {
   justify-content: center;
   gap: var(--space-2);
   min-height: var(--tap);
-  padding: 0 var(--space-5);
+  padding: 0 22px;
   border: 1px solid transparent;
-  border-radius: var(--r-md);
+  border-radius: var(--r-full);
   font-family: var(--font-sans);
   font-size: var(--fs-sm);
   font-weight: 600;
   line-height: 1;
+  letter-spacing: -0.01em;
   white-space: nowrap;
   cursor: pointer;
   transition: background-color 0.2s, border-color 0.2s, color 0.2s, box-shadow 0.25s, transform 0.25s var(--ease-spring);
@@ -396,6 +422,7 @@ img {
 .btn-primary {
   background: var(--accent);
   color: var(--on-accent);
+  box-shadow: var(--highlight);
 }
 .btn-primary:hover {
   background: var(--accent-hover);
@@ -407,6 +434,8 @@ img {
   background: var(--fill-2);
   border-color: var(--border-strong);
   color: var(--text-1);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
 }
 .btn-ghost:hover {
   background: var(--fill-3);
@@ -415,8 +444,8 @@ img {
 }
 
 .btn-lg {
-  min-height: 50px;
-  padding: 0 var(--space-6);
+  min-height: 52px;
+  padding: 0 var(--space-7);
   font-size: var(--fs-text);
 }
 
@@ -426,7 +455,7 @@ img {
   width: var(--tap);
   height: var(--tap);
   flex-shrink: 0;
-  border-radius: var(--r-md);
+  border-radius: var(--r-full);
   border: 1px solid var(--border-strong);
   background: var(--fill-1);
   color: var(--text-2);
@@ -438,13 +467,62 @@ img {
   background: var(--accent-soft);
 }
 
-/* ── Cartes, chips, filtres ───────────────────────────────── */
+/* ── Cartes, tuiles, chips, filtres ───────────────────────── */
 
-.card {
-  background: linear-gradient(180deg, var(--fill-1), transparent 45%), var(--surface);
+.card,
+.tile {
+  position: relative;
+  isolation: isolate;
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
+  background: linear-gradient(180deg, var(--fill-2), transparent 55%), var(--surface);
   box-shadow: var(--shadow-card);
+}
+.tile {
+  overflow: hidden;
+  padding: var(--space-6);
+  border-radius: var(--r-xl);
+}
+.tile-label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.tile-label .icon {
+  color: var(--accent);
+}
+
+/* Reflet qui suit le pointeur (directive v-spotlight) et bordure qui s'éclaire */
+.spotlight::before,
+.spotlight::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+.spotlight::before {
+  z-index: -1;
+  background: radial-gradient(480px circle at var(--mx, 50%) var(--my, 50%), var(--spot), transparent 42%);
+}
+.spotlight::after {
+  padding: 1px;
+  background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 50%), var(--spot-border), transparent 60%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.spotlight:hover::before,
+.spotlight:hover::after {
+  opacity: 1;
 }
 
 .chip-list {
@@ -505,9 +583,9 @@ img {
   border-color: var(--border-hover);
 }
 .filter[aria-pressed='true'] {
-  color: var(--accent);
-  background: var(--accent-soft);
-  border-color: var(--accent-border);
+  color: var(--on-accent);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 .filter .count {
   min-width: 24px;
@@ -521,8 +599,8 @@ img {
   font-variant-numeric: tabular-nums;
 }
 .filter[aria-pressed='true'] .count {
-  background: var(--accent-tint);
-  color: var(--accent);
+  background: var(--on-accent-soft);
+  color: var(--on-accent);
 }
 
 /* ── Formulaires ──────────────────────────────────────────── */
@@ -546,11 +624,11 @@ img {
 }
 .input {
   width: 100%;
-  min-height: 48px;
-  padding: var(--space-3) 14px;
+  min-height: 50px;
+  padding: var(--space-3) var(--space-4);
   border-radius: var(--r-md);
   border: 1px solid var(--border-strong);
-  background: var(--fill-2);
+  background: var(--fill-1);
   color: var(--text-1);
   font-family: var(--font-sans);
   font-size: var(--fs-base); /* 16 px : évite le zoom automatique sur iOS */
@@ -566,7 +644,7 @@ img {
 .input:focus {
   outline: none;
   border-color: var(--accent);
-  background: var(--fill-3);
+  background: var(--fill-2);
   box-shadow: var(--ring);
 }
 .input[aria-invalid='true'] {
@@ -581,7 +659,7 @@ img {
 /* Apparition au scroll — directive v-reveal */
 .reveal {
   opacity: 0;
-  transform: translate3d(0, 18px, 0);
+  transform: translate3d(0, 20px, 0);
   transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out);
   transition-delay: var(--reveal-delay, 0ms);
 }
