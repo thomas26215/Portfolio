@@ -13,17 +13,9 @@
         <p class="flagship-tagline">{{ project.subtitle }}</p>
         <p class="flagship-desc">{{ project.desc }}</p>
 
-        <!-- Avec captures, les fonctionnalités passent dans la colonne de texte -->
-        <template v-if="shots.length">
-          <ul v-if="project.highlights" class="flagship-features">
-            <li v-for="h in project.highlights" :key="h">
-              <Icon name="check" :size="16" :stroke-width="2.25" />{{ h }}
-            </li>
-          </ul>
-          <ul class="chip-list flagship-tech" aria-label="Technologies">
-            <li v-for="t in project.tech" :key="t" class="chip chip-sm chip-accent">{{ t }}</li>
-          </ul>
-        </template>
+        <ul class="chip-list" aria-label="Technologies">
+          <li v-for="t in project.tech" :key="t" class="chip chip-sm chip-accent">{{ t }}</li>
+        </ul>
 
         <div class="flagship-actions">
           <a v-if="project.link" :href="project.link" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
@@ -44,17 +36,12 @@
         </figure>
       </div>
 
-      <div v-else-if="project.highlights" class="flagship-side">
-        <p class="mini-title">Fonctionnalités</p>
-        <ul class="flagship-features">
-          <li v-for="h in project.highlights" :key="h">
-            <Icon name="check" :size="16" :stroke-width="2.25" />{{ h }}
-          </li>
-        </ul>
-        <ul class="chip-list" aria-label="Technologies">
-          <li v-for="t in project.tech" :key="t" class="chip chip-sm chip-accent">{{ t }}</li>
-        </ul>
-      </div>
+      <ul v-if="project.highlights" class="features" aria-label="Fonctionnalités">
+        <li v-for="h in project.highlights" :key="h.label" class="feature">
+          <span class="feature-icon" aria-hidden="true"><Icon :name="h.icon" :size="20" /></span>
+          {{ h.label }}
+        </li>
+      </ul>
     </div>
 
     <dl v-if="project.saasStats" class="flagship-stats">
@@ -89,9 +76,9 @@ const hostname   = url => new URL(url).hostname.replace(/^www\./, '')
   border-radius: var(--r-xl);
   border: 1px solid var(--accent-border);
   background:
-    radial-gradient(90% 120% at 0% 0%, var(--accent-soft), transparent 55%),
-    radial-gradient(60% 80% at 100% 100%, var(--glow-blue), transparent 60%),
-    linear-gradient(160deg, var(--navy-600) 0%, var(--navy-850) 55%, var(--navy-900) 100%);
+    radial-gradient(70% 90% at 0% 0%, var(--accent-soft), transparent 60%),
+    radial-gradient(60% 80% at 100% 100%, var(--glow-sky), transparent 60%),
+    linear-gradient(160deg, var(--navy-600) 0%, var(--navy-900) 50%, var(--navy-850) 100%);
   box-shadow: var(--shadow-pop);
 }
 .flagship::before {
@@ -99,14 +86,29 @@ const hostname   = url => new URL(url).hostname.replace(/^www\./, '')
   position: absolute;
   inset: 0 0 auto 0;
   height: 1px;
-  background: linear-gradient(90deg, transparent, var(--accent) 30%, var(--accent-border) 70%, transparent);
+  background: linear-gradient(90deg, transparent, var(--accent) 30%, var(--sky) 70%, transparent);
 }
 
 .flagship-main {
   display: grid;
-  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-areas: 'intro side';
+  align-items: center;
   gap: clamp(var(--space-7), 5vw, var(--space-10));
-  padding: clamp(28px, 5vw, 56px);
+  padding: clamp(28px, 5vw, var(--space-10));
+}
+.flagship-intro { grid-area: intro; }
+.flagship-shots,
+.features { grid-area: side; }
+/* Avec des captures, les fonctionnalités passent sous l'ensemble, sur toute la largeur */
+.has-shots .flagship-main {
+  grid-template-areas:
+    'intro side'
+    'features features';
+}
+.has-shots .features {
+  grid-area: features;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
 }
 
 .flagship-meta {
@@ -114,13 +116,13 @@ const hostname   = url => new URL(url).hostname.replace(/^www\./, '')
   align-items: center;
   flex-wrap: wrap;
   gap: var(--space-3);
-  margin-bottom: 22px;
+  margin-bottom: var(--space-6);
 }
 .live-badge {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  min-height: 28px;
+  min-height: 30px;
   padding: 0 var(--space-3);
   border-radius: var(--r-full);
   border: 1px solid var(--accent-border);
@@ -131,37 +133,34 @@ const hostname   = url => new URL(url).hostname.replace(/^www\./, '')
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.live-dot {
-  width: 7px;
-  height: 7px;
-}
+/* text-2 : le coin menthe du dégradé ferait tomber text-3 sous 4,5:1 */
 .flagship-period {
   font-size: var(--fs-sm);
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 .flagship-title {
-  margin-bottom: 14px;
+  margin-bottom: var(--space-3);
   padding-bottom: 0.06em;
-  font-family: var(--font-serif);
-  font-weight: 400;
-  font-size: clamp(3rem, 7vw, 5rem);
-  line-height: 0.95;
-  letter-spacing: -0.03em;
-  background: linear-gradient(120deg, var(--text-1) 25%, var(--accent));
+  font-size: clamp(3rem, 7.5vw, 5.75rem);
+  font-weight: 700;
+  line-height: 0.92;
+  letter-spacing: -0.055em;
+  background: var(--grad-text);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 .flagship-tagline {
-  margin-bottom: 14px;
+  margin-bottom: var(--space-4);
   font-size: var(--fs-lg);
   font-weight: 600;
+  letter-spacing: -0.02em;
   color: var(--text-1);
 }
 .flagship-desc {
-  max-width: 58ch;
-  margin-bottom: 30px;
+  max-width: 56ch;
+  margin-bottom: var(--space-6);
   line-height: 1.7;
   color: var(--text-2);
 }
@@ -169,37 +168,40 @@ const hostname   = url => new URL(url).hostname.replace(/^www\./, '')
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
+  margin-top: var(--space-7);
 }
 
-.flagship-side {
-  align-self: center;
-  padding: var(--space-6);
+/* Fonctionnalités en tuiles */
+.features {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3);
+}
+.feature {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  padding: var(--space-5);
   border-radius: var(--r-lg);
   border: 1px solid var(--border);
-  background: var(--fill-1);
-}
-.flagship-side .mini-title {
-  margin-bottom: var(--space-4);
-}
-.flagship-features {
-  display: grid;
-  gap: var(--space-3);
-  margin-bottom: 22px;
-}
-.flagship-features li {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
+  background: var(--fill-2);
   font-size: var(--fs-text);
-  line-height: 1.5;
+  font-weight: 500;
+  line-height: 1.45;
   color: var(--text-1);
 }
-.flagship-features .icon {
-  margin-top: 3px;
-  color: var(--accent);
+.feature:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
-.flagship-tech {
-  margin-bottom: 28px;
+.feature-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--accent);
 }
 
 /* Captures (format portrait), présentées comme des écrans de téléphone */
@@ -214,9 +216,9 @@ const hostname   = url => new URL(url).hostname.replace(/^www\./, '')
   max-width: 190px;
   aspect-ratio: 9 / 19.5;
   overflow: hidden;
-  border-radius: 22px;
+  border-radius: 24px;
   border: 1px solid var(--border-strong);
-  background: var(--navy-950);
+  background: var(--navy-975);
   box-shadow: var(--shadow-pop);
 }
 .shot:nth-child(2) {
@@ -239,17 +241,19 @@ const hostname   = url => new URL(url).hostname.replace(/^www\./, '')
   flex-direction: column-reverse;
   justify-content: flex-end;
   gap: 6px;
-  padding: 22px clamp(var(--space-5), 3vw, var(--space-7));
+  padding: var(--space-6) clamp(var(--space-5), 3vw, var(--space-7));
 }
 .flagship-stats > div + div {
   border-left: 1px solid var(--accent-soft);
 }
 .flagship-stats dd {
-  font-family: var(--font-serif);
-  font-size: clamp(1.75rem, 3.2vw, 2.5rem);
-  line-height: 1.05;
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.04em;
   color: var(--accent);
   text-wrap: balance;
+  font-variant-numeric: tabular-nums;
 }
 .flagship-stats dt {
   font-size: var(--fs-xs);
@@ -260,8 +264,16 @@ const hostname   = url => new URL(url).hostname.replace(/^www\./, '')
 }
 
 @media (max-width: 900px) {
-  .flagship-main {
+  .flagship-main,
+  .has-shots .flagship-main {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      'intro'
+      'side'
+      'features';
+  }
+  .features {
+    grid-area: auto;
   }
   /* Captures : défilement horizontal aimanté */
   .flagship-shots {
@@ -280,6 +292,9 @@ const hostname   = url => new URL(url).hostname.replace(/^www\./, '')
   }
 }
 @media (max-width: 640px) {
+  .features {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .flagship-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

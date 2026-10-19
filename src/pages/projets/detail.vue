@@ -5,6 +5,8 @@
         <Icon name="arrow-left" :size="16" /> Tous les projets
       </a>
 
+      <ProjectCover v-reveal :project="project" size="lg" class="detail-cover" />
+
       <div v-reveal class="detail-meta">
         <span class="chip chip-sm">{{ categoryLabels[project.category] }}</span>
         <span v-if="project.semester" class="chip chip-sm">{{ semesterLabels[project.semester] }}</span>
@@ -12,7 +14,7 @@
         <StatusBadge :status="project.status" />
       </div>
 
-      <h1 v-reveal="60" class="page-title">{{ project.title }}</h1>
+      <h1 v-reveal="60" class="page-title detail-title">{{ project.title }}</h1>
       <p v-reveal="120" class="lead">{{ project.subtitle }}</p>
 
       <div v-if="project.link || project.github || storeLinks.length" v-reveal="180" class="detail-actions">
@@ -57,8 +59,8 @@
           <section v-if="project.highlights" aria-labelledby="features">
             <h2 id="features" class="block-title">Fonctionnalités clés</h2>
             <ul class="checks">
-              <li v-for="h in project.highlights" :key="h">
-                <Icon name="check" :size="18" :stroke-width="2.25" />{{ h }}
+              <li v-for="h in project.highlights" :key="h.label">
+                <span class="check-icon" aria-hidden="true"><Icon :name="h.icon" :size="18" /></span>{{ h.label }}
               </li>
             </ul>
           </section>
@@ -92,7 +94,7 @@
     </div>
   </article>
 
-  <NotFound v-else title="Projet introuvable" message="Ce projet n'existe pas ou a été renommé." />
+  <NotFound v-else title="Projet *introuvable*" message="Ce projet n'existe pas ou a été renommé." />
 </template>
 
 <script setup>
@@ -101,6 +103,7 @@ import { useRoute, useRouter, RouterLink } from 'vue-router'
 import Icon from '@/core/components/Icon.vue'
 import StatusBadge from '@/core/components/StatusBadge.vue'
 import ProjectGrid from '@/core/components/ProjectGrid.vue'
+import ProjectCover from '@/core/components/ProjectCover.vue'
 import NotFound from '@/pages/not-found/index.vue'
 import { setHead } from '@/core/head.js'
 import { orderedProjects, categoryLabels, semesterLabels, byRecency, storeLinksOf } from '@/data'
@@ -180,12 +183,18 @@ const related = computed(() => {
   transform: translateX(-3px);
 }
 
+.detail-cover {
+  margin-bottom: var(--space-8);
+}
 .detail-meta {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) 10px;
   margin-bottom: 22px;
+}
+.detail-title {
+  font-size: clamp(2.5rem, 6vw, 4.5rem);
 }
 .lead {
   margin-top: var(--space-4);
@@ -214,10 +223,12 @@ const related = computed(() => {
   background: var(--surface);
 }
 .kpis dd {
-  font-family: var(--font-serif);
-  font-size: clamp(1.75rem, 3vw, 2.25rem);
-  line-height: 1.05;
+  font-size: clamp(1.5rem, 2.6vw, 2.25rem);
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.04em;
   color: var(--accent);
+  font-variant-numeric: tabular-nums;
 }
 .kpis dt {
   font-size: var(--fs-xs);
@@ -282,16 +293,29 @@ const related = computed(() => {
 }
 .checks {
   display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: var(--space-3);
 }
 .checks li {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-3) var(--space-3);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--border);
+  background: var(--fill-1);
+  font-size: var(--fs-text);
   color: var(--text-1);
 }
-.checks .icon {
-  margin-top: 3px;
+.check-icon {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  border: 1px solid var(--accent-border);
+  background: var(--accent-soft);
   color: var(--accent);
 }
 

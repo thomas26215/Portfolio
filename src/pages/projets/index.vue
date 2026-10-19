@@ -2,7 +2,7 @@
   <div class="projects-page">
     <PageHero
       eyebrow="Portfolio"
-      title="Projets"
+      title="Mes *projets*"
       :lead="`${projects.length} projets personnels, de stage et académiques. Filtrez par catégorie ou par semestre, ou recherchez une technologie.`"
     />
 
@@ -71,7 +71,9 @@
           <h2 id="g-acad" class="group-title">Projets académiques <span class="group-count">{{ academic.length }}</span></h2>
           <div v-for="s in academicSems" :key="s" class="sem-group">
             <h3 class="sem-title">{{ semesterLabels[s] }}</h3>
-            <ProjectGrid :projects="academicBySem[s]" />
+            <ul class="rows">
+              <li v-for="p in academicBySem[s]" :key="p.id" v-reveal><ProjectRow :project="p" /></li>
+            </ul>
           </div>
         </section>
       </template>
@@ -82,7 +84,9 @@
           <h2 :id="`g-${s}`" class="group-title">
             {{ semesterLabels[s] }} <span class="group-count">{{ bySemester[s].length }}</span>
           </h2>
-          <ProjectGrid :projects="bySemester[s]" />
+          <ul class="rows">
+            <li v-for="p in bySemester[s]" :key="p.id" v-reveal><ProjectRow :project="p" /></li>
+          </ul>
         </section>
       </template>
 
@@ -108,6 +112,7 @@ import { useRoute, useRouter } from 'vue-router'
 import Icon from '@/core/components/Icon.vue'
 import PageHero from '@/core/components/PageHero.vue'
 import ProjectGrid from '@/core/components/ProjectGrid.vue'
+import ProjectRow from '@/core/components/ProjectRow.vue'
 import FlagshipProject from '@/core/components/FlagshipProject.vue'
 import { projects, orderedProjects, categoryLabels, semesterLabels, semesters, groupBySemester } from '@/data'
 
@@ -289,6 +294,10 @@ const resultsLabel = computed(() => {
   font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text-2);
+}
+.rows {
+  display: grid;
+  gap: var(--space-2);
 }
 
 .empty {

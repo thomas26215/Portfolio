@@ -10,6 +10,7 @@ export const profile = {
   bio:      "Passionné par le développement mobile et web, je conçois des applications complètes de bout en bout, du backend Firebase jusqu'à l'interface Flutter ou Vue.js.",
   location:       'Grenoble, France',
   locationDetail: 'Ouvert au remote',
+  timezone:       'Europe/Paris',   // heure locale affichée sur l'accueil
   email:    't.venouil26@gmail.com',
   github:   'https://github.com/thomas26215',
   linkedin: 'https://linkedin.com/in/thomas-venouil',
@@ -30,7 +31,7 @@ export const profile = {
   availability: { summary: '', items: [] },
   // ─────────────────────────────────────────────────────────────────────────────
 
-  education: { label: 'BUT Informatique', detail: 'IUT2 Grenoble · 2023 – 2026' },
+  education: { label: 'BUT Informatique', school: 'IUT2 Grenoble', period: '2023 – 2026' },
   languages: [
     { label: 'Français', level: 'natif' },
     { label: 'Anglais',  level: 'professionnel (B2)' },
@@ -199,7 +200,7 @@ export const parcours = [
 
 export const projects = [
   {
-    id: 'liftconnect',
+    id: 'liftconnect', icon: 'dumbbell',
     title: 'LiftConnect',
     subtitle: 'SaaS mobile de musculation',
     category: 'perso', status: 'prod', year: '2021 – présent', featured: true, saas: true, semester: null,
@@ -209,11 +210,11 @@ export const projects = [
     link: 'https://liftconnect.eu',
     github: 'https://github.com/thomas26215',
     highlights: [
-      'Sessions de groupe partagées en temps réel',
-      'Substitutions intelligentes d’exercices',
-      'Statistiques interactives',
-      'Synchronisation Google Drive',
-      'Notifications push et feed social',
+      { icon: 'users',   label: 'Sessions de groupe partagées en temps réel' },
+      { icon: 'shuffle', label: 'Substitutions intelligentes d’exercices' },
+      { icon: 'chart',   label: 'Statistiques interactives' },
+      { icon: 'cloud',   label: 'Synchronisation Google Drive' },
+      { icon: 'bell',    label: 'Notifications push et feed social' },
     ],
     saasStats: [
       { label: 'Exercices', value: '327' },
@@ -225,7 +226,7 @@ export const projects = [
     stores: { appStore: '', playStore: '' },
   },
   {
-    id: 'araymond-tests',
+    id: 'araymond-tests', icon: 'scan-text',
     title: 'Tests d\'intégration — A.Raymond',
     subtitle: 'Stage A.Raymond',
     category: 'stage', status: 'done', year: '2025', featured: false, semester: null,
@@ -235,7 +236,7 @@ export const projects = [
     link: null, github: null,
   },
   {
-    id: 'apix-modbus',
+    id: 'apix-modbus', icon: 'sliders',
     title: 'Éditeur Modbus — PixlExpert',
     subtitle: 'Stage APIX Analytics',
     category: 'stage', status: 'done', year: '2026', featured: true, semester: null,
@@ -245,7 +246,7 @@ export const projects = [
     link: null, github: null,
   },
   {
-    id: 'score-reader',
+    id: 'score-reader', icon: 'music',
     title: 'Score Reader',
     subtitle: 'Lecteur de partitions musicales',
     category: 'perso', status: 'wip', year: '2025', featured: true, semester: null,
@@ -255,7 +256,7 @@ export const projects = [
     link: null, github: null,
   },
   {
-    id: 'logicdle',
+    id: 'logicdle', icon: 'lightbulb',
     title: 'LogicDle',
     subtitle: 'Jeu de logique quotidien',
     category: 'perso', status: 'done', year: '2025', featured: true, semester: null,
@@ -265,7 +266,7 @@ export const projects = [
     link: null, github: null,
   },
   {
-    id: 'sae-javafx',
+    id: 'sae-javafx', icon: 'app-window',
     title: 'SAÉ — Logiciel de gestion en équipe',
     subtitle: 'JavaFX · Architecture MVC',
     category: 'acad', status: 'done', year: '2024', featured: false, semester: 'S3',
@@ -275,7 +276,7 @@ export const projects = [
     link: null, github: null,
   },
   {
-    id: 'sae-101',
+    id: 'sae-101', icon: 'newspaper',
     title: 'SAÉ 1.01 — Évaluation de dépêches',
     subtitle: 'Programme Java de tri de dépêches',
     category: 'acad', status: 'done', year: '2023', featured: false, semester: 'S1',
@@ -285,7 +286,7 @@ export const projects = [
     link: null, github: null,
   },
   {
-    id: 'sae-102',
+    id: 'sae-102', icon: 'terminal',
     title: 'SAÉ 1.02 — Environnement de dev',
     subtitle: 'Installation VM Linux documentée',
     category: 'acad', status: 'done', year: '2023', featured: false, semester: 'S1',
@@ -295,7 +296,7 @@ export const projects = [
     link: null, github: null,
   },
   {
-    id: 'sae-104',
+    id: 'sae-104', icon: 'database',
     title: 'SAÉ 1.04 — Base de données Titanic',
     subtitle: 'Conception et requêtes SQL',
     category: 'acad', status: 'done', year: '2023', featured: false, semester: 'S1',
@@ -305,7 +306,7 @@ export const projects = [
     link: null, github: null,
   },
   {
-    id: 'sae-105',
+    id: 'sae-105', icon: 'globe',
     title: 'SAÉ 1.05 — Site web IBM',
     subtitle: 'Site HTML/CSS de présentation entreprise',
     category: 'acad', status: 'done', year: '2023', featured: false, semester: 'S1',
@@ -315,7 +316,7 @@ export const projects = [
     link: null, github: null,
   },
   {
-    id: 'sae-patrimoine',
+    id: 'sae-patrimoine', icon: 'landmark',
     title: 'SAÉ S3 — Préservation du patrimoine',
     subtitle: 'Site interactif sur la Seconde Guerre Mondiale',
     category: 'acad', status: 'done', year: '2024', featured: false, semester: 'S3',
@@ -325,7 +326,7 @@ export const projects = [
     link: null, github: null,
   },
   {
-    id: 'sae-app-mobile',
+    id: 'sae-app-mobile', icon: 'smartphone',
     title: 'SAÉ S3 — Amélioration app mobile & web',
     subtitle: 'Java Android + Symfony + API REST',
     category: 'acad', status: 'done', year: '2024', featured: false, semester: 'S3',
@@ -335,7 +336,7 @@ export const projects = [
     link: null, github: null,
   },
   {
-    id: 'chaos-pizza',
+    id: 'chaos-pizza', icon: 'git-branch',
     title: 'Chaos Pizza — CI/CD',
     subtitle: 'Pipeline GitLab + SonarQube',
     category: 'acad', status: 'done', year: '2025', featured: false, semester: 'S5',
@@ -345,7 +346,7 @@ export const projects = [
     link: null, github: null,
   },
   {
-    id: 'minesweeper',
+    id: 'minesweeper', icon: 'bomb',
     title: 'Démineur Flutter',
     subtitle: 'TP02 — Riverpod 3',
     category: 'acad', status: 'done', year: '2025', featured: false, semester: 'S5',
@@ -355,7 +356,7 @@ export const projects = [
     link: null, github: null,
   },
   {
-    id: 'antlr4',
+    id: 'antlr4', icon: 'braces',
     title: 'Interpréteur ANTLR4',
     subtitle: 'R6.REAL.08 — Langage vectoriel',
     category: 'acad', status: 'done', year: '2026', featured: false, semester: 'S6',
@@ -365,7 +366,7 @@ export const projects = [
     link: null, github: null,
   },
   {
-    id: 'obsidian',
+    id: 'obsidian', icon: 'network',
     title: 'Obsidian — Gestion des connaissances',
     subtitle: 'Système de notes personnelles',
     category: 'perso', status: 'wip', year: '2022 – présent', featured: false, semester: null,
@@ -376,7 +377,7 @@ export const projects = [
     github: 'https://github.com/thomas26215/Obsidian',
   },
   {
-    id: 'sae-gestion',
+    id: 'sae-gestion', icon: 'calendar',
     title: 'SAÉ Gestion de Projet',
     subtitle: 'Flutter + SQLite',
     category: 'acad', status: 'done', year: '2026', featured: false, semester: 'S6',
