@@ -2,208 +2,167 @@
   <div class="home">
     <!-- ── Hero ───────────────────────────────────────────────── -->
     <section class="hero container" aria-labelledby="hero-title">
-      <div class="hero-text">
-        <p v-if="profile.status.label" v-reveal class="status-pill">
-          <span class="live-dot" aria-hidden="true"></span>
-          <span>{{ profile.status.label }}<span v-if="profile.status.detail" class="status-pill-detail"> · {{ profile.status.detail }}</span></span>
-        </p>
+      <p v-if="profile.status.label" v-reveal class="status-pill">
+        <span class="live-dot" aria-hidden="true"></span>
+        <span>{{ profile.status.label }}<span v-if="profile.status.detail" class="status-pill-detail"> · {{ profile.status.detail }}</span></span>
+      </p>
 
-        <!-- Sur une seule ligne : l'espace entre les deux blocs sépare les mots pour les lecteurs d'écran -->
-        <h1 id="hero-title" v-reveal="80" class="hero-title">
-          <span class="hero-name">{{ firstName }} <em>{{ lastName }}</em></span> <span class="hero-role">{{ profile.title }}</span>
+      <div class="hero-grid">
+        <h1 id="hero-title" v-reveal="60" class="hero-name">
+          <span class="hero-first">{{ firstName }}</span> <em>{{ lastName }}</em><span class="sr-only">, {{ profile.title }}</span>
         </h1>
 
-        <p v-reveal="180" class="hero-pitch">{{ profile.pitch }}</p>
-
-        <div v-reveal="240" class="hero-actions">
-          <RouterLink to="/projets" class="btn btn-primary btn-lg">
-            Voir mes projets <Icon name="arrow-right" :size="18" />
-          </RouterLink>
-          <RouterLink to="/contact" class="btn btn-ghost btn-lg">Me contacter</RouterLink>
-          <a v-if="profile.cv" :href="profile.cv" download class="btn btn-ghost btn-lg">
-            <Icon name="download" :size="18" /> Télécharger le CV
-          </a>
+        <div v-reveal="180" class="hero-side">
+          <p class="hero-role" aria-hidden="true">{{ profile.title }}</p>
+          <p class="hero-pitch">{{ profile.pitch }}</p>
+          <div class="hero-actions">
+            <RouterLink to="/projets" class="btn btn-primary btn-lg">
+              Voir mes projets <Icon name="arrow-right" :size="18" />
+            </RouterLink>
+            <RouterLink to="/contact" class="btn btn-ghost btn-lg">Me contacter</RouterLink>
+            <a v-if="profile.cv" :href="profile.cv" download class="btn btn-ghost btn-lg" aria-label="Télécharger le CV">
+              <Icon name="download" :size="18" /> CV
+            </a>
+          </div>
+          <ul class="hero-links">
+            <li>
+              <a :href="profile.github" target="_blank" rel="noopener noreferrer"><Icon name="github" :size="18" />GitHub</a>
+            </li>
+            <li>
+              <a :href="profile.linkedin" target="_blank" rel="noopener noreferrer"><Icon name="linkedin" :size="18" />LinkedIn</a>
+            </li>
+          </ul>
         </div>
-
-        <ul v-reveal="300" class="hero-links">
-          <li>
-            <a :href="profile.github" target="_blank" rel="noopener noreferrer"><Icon name="github" :size="18" />GitHub</a>
-          </li>
-          <li>
-            <a :href="profile.linkedin" target="_blank" rel="noopener noreferrer"><Icon name="linkedin" :size="18" />LinkedIn</a>
-          </li>
-        </ul>
       </div>
-
-      <!-- Photo si fournie, sinon monogramme : la colonne n'est jamais vide -->
-      <figure v-reveal="160" class="hero-visual" :class="{ 'has-photo': profile.photo }">
-        <img v-if="profile.photo" :src="profile.photo" :alt="`Portrait de ${profile.name}`" width="800" height="1000" fetchpriority="high" />
-        <span v-else class="monogram" aria-hidden="true">{{ firstName[0] }}<em>{{ lastName[0] }}</em></span>
-        <figcaption class="hero-visual-caption">
-          <Icon name="map-pin" :size="16" />{{ profile.location }}
-        </figcaption>
-      </figure>
     </section>
 
-    <!-- ── Chiffres clés ──────────────────────────────────────── -->
-    <section class="container" aria-label="Chiffres clés">
-      <ul class="stats">
-        <li v-for="(s, i) in profile.stats" :key="s.label" v-reveal="i * 70" class="stat">
-          <span class="stat-value">{{ s.value }}</span>
-          <span class="stat-label">{{ s.label }}</span>
-          <span class="stat-sub">{{ s.sub }}</span>
-        </li>
-      </ul>
+    <!-- ── Profil en bento ────────────────────────────────────── -->
+    <section id="profil" class="container" aria-labelledby="profile-title">
+      <h2 id="profile-title" class="sr-only">Profil</h2>
+      <div class="bento">
+        <article v-spotlight v-reveal class="tile t-about">
+          <h3 class="tile-label"><Icon name="user" :size="15" />À propos</h3>
+          <p class="about-text">{{ profile.bio }}</p>
+          <ul class="chip-list" aria-label="Centres d'intérêt">
+            <li v-for="it in profile.interests" :key="it.label" class="chip">
+              <Icon :name="it.icon" :size="14" />{{ it.label }}
+            </li>
+          </ul>
+        </article>
+
+        <figure v-reveal="80" class="tile t-portrait" :class="{ 'has-photo': profile.photo }">
+          <img v-if="profile.photo" :src="profile.photo" :alt="`Portrait de ${profile.name}`" width="800" height="1000" fetchpriority="high" />
+          <span v-else class="monogram" aria-hidden="true">{{ firstName[0] }}<em>{{ lastName[0] }}</em></span>
+          <figcaption class="portrait-caption">{{ profile.name }}</figcaption>
+        </figure>
+
+        <article v-spotlight v-reveal="140" class="tile t-place">
+          <h3 class="tile-label"><Icon name="map-pin" :size="15" />Basé à</h3>
+          <p class="place-city">{{ city }}</p>
+          <p class="place-meta">{{ country }} · {{ profile.locationDetail }}</p>
+          <p v-if="localTime" class="place-time">
+            <Icon name="clock" :size="15" /><time>{{ localTime }}</time> heure locale
+          </p>
+          <ul class="langs" aria-label="Langues">
+            <li v-for="l in profile.languages" :key="l.label"><strong>{{ l.label }}</strong> · {{ l.level }}</li>
+          </ul>
+          <span class="radar" aria-hidden="true"></span>
+        </article>
+
+        <article v-spotlight v-reveal class="tile t-path">
+          <h3 class="tile-label"><Icon name="graduation" :size="15" />Parcours</h3>
+          <ol class="path">
+            <li>
+              <span class="path-when">{{ profile.education.period }}</span>
+              <span class="path-what"><strong>{{ profile.education.label }}</strong>{{ profile.education.school }}</span>
+            </li>
+            <li v-for="s in internships" :key="s.id">
+              <span class="path-when">{{ s.period }}</span>
+              <span class="path-what"><strong>{{ s.org.split(' · ')[0] }}</strong>Stage</span>
+            </li>
+          </ol>
+          <RouterLink to="/parcours" class="link-arrow">Tout le parcours <Icon name="arrow-right" :size="16" /></RouterLink>
+        </article>
+
+        <article v-spotlight v-reveal="80" class="tile t-figures">
+          <h3 class="tile-label"><Icon name="chart" :size="15" />En chiffres</h3>
+          <dl class="figures">
+            <div v-for="s in profile.stats" :key="s.label">
+              <dt>{{ s.label }}<span>{{ s.sub }}</span></dt>
+              <dd>{{ s.value }}</dd>
+            </div>
+          </dl>
+        </article>
+
+        <article v-spotlight v-reveal="80" class="tile t-stack">
+          <h3 class="tile-label"><Icon name="layers" :size="15" />Stack &amp; outils</h3>
+          <div class="stack">
+            <div v-for="cat in profile.skillCategories" :key="cat.label" class="stack-group">
+              <h4 class="stack-title">{{ cat.label }}</h4>
+              <ul class="chip-list">
+                <li v-for="s in cat.skills" :key="s" class="chip chip-sm">{{ s }}</li>
+              </ul>
+            </div>
+          </div>
+        </article>
+      </div>
     </section>
 
     <!-- ── Projet phare ───────────────────────────────────────── -->
     <section class="section container" aria-labelledby="flagship-title">
-      <SectionHeader eyebrow="Projet phare" title="Mon SaaS en production" title-id="flagship-title" />
-      <FlagshipProject v-reveal="80" :project="flagship" heading-tag="h3" />
-    </section>
-
-    <!-- ── Profil ─────────────────────────────────────────────── -->
-    <section id="profil" class="section profile" aria-labelledby="profile-title">
-      <div class="container">
-        <SectionHeader eyebrow="Profil" title="Passionné de mobile & web" title-id="profile-title" />
-        <div class="profile-grid">
-          <div v-reveal>
-            <p class="profile-bio">{{ profile.bio }}</p>
-
-            <dl class="card profile-card">
-              <div v-if="profile.status.label" class="profile-row">
-                <dt><Icon name="briefcase" :size="17" />Situation</dt>
-                <dd>
-                  <strong>{{ profile.status.label }}</strong>
-                  <span v-if="profile.status.detail">{{ profile.status.detail }}</span>
-                </dd>
-              </div>
-              <div class="profile-row">
-                <dt><Icon name="graduation" :size="17" />Formation</dt>
-                <dd>
-                  <strong>{{ profile.education.label }}</strong>
-                  <span>{{ profile.education.detail }}</span>
-                </dd>
-              </div>
-              <div class="profile-row">
-                <dt><Icon name="briefcase" :size="17" />Stages</dt>
-                <dd>
-                  <template v-for="s in internships" :key="s.id">
-                    <strong>{{ s.org.split(' · ')[0] }}</strong>
-                    <span>{{ s.period }}</span>
-                  </template>
-                </dd>
-              </div>
-              <div class="profile-row">
-                <dt><Icon name="map-pin" :size="17" />Localisation</dt>
-                <dd>
-                  <strong>{{ profile.location }}</strong>
-                  <span>{{ profile.locationDetail }}</span>
-                </dd>
-              </div>
-              <div class="profile-row">
-                <dt><Icon name="languages" :size="17" />Langues</dt>
-                <dd>
-                  <span v-for="l in profile.languages" :key="l.label"><strong>{{ l.label }}</strong> · {{ l.level }}</span>
-                </dd>
-              </div>
-              <div class="profile-row">
-                <dt><Icon name="heart" :size="17" />Centres d'intérêt</dt>
-                <dd>
-                  <ul class="chip-list">
-                    <li v-for="it in profile.interests" :key="it.label" class="chip">
-                      <Icon :name="it.icon" :size="14" />{{ it.label }}
-                    </li>
-                  </ul>
-                </dd>
-              </div>
-            </dl>
-          </div>
-
-          <div v-reveal="100">
-            <h3 class="mini-title skills-title">Compétences</h3>
-            <div class="skill-groups">
-              <div v-for="cat in profile.skillCategories" :key="cat.label" class="skill-group card">
-                <h4 class="skill-group-title">{{ cat.label }}</h4>
-                <ul class="chip-list">
-                  <li v-for="s in cat.skills" :key="s" class="chip chip-sm">{{ s }}</li>
-                </ul>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+      <SectionHeader eyebrow="Projet phare" title="Mon *SaaS* en production" title-id="flagship-title" />
+      <FlagshipProject v-reveal :project="flagship" heading-tag="h3" />
     </section>
 
     <!-- ── Projets sélectionnés ───────────────────────────────── -->
-    <section class="section container" aria-labelledby="featured-title">
-      <SectionHeader eyebrow="Sélection" title="Projets mis en avant" title-id="featured-title">
-        <RouterLink to="/projets" class="link-arrow">
+    <section class="section featured container" aria-labelledby="featured-title">
+      <SectionHeader eyebrow="Sélection" title="Projets *sélectionnés*" title-id="featured-title">
+        <RouterLink to="/projets" class="btn btn-ghost">
           Tous les projets ({{ projects.length }}) <Icon name="arrow-right" :size="16" />
         </RouterLink>
       </SectionHeader>
       <ProjectGrid :projects="featured" />
     </section>
-
-    <!-- ── Appel à l'action final ─────────────────────────────── -->
-    <section class="section cta-section container">
-      <div v-reveal class="cta-band">
-        <p class="eyebrow">Contact</p>
-        <h2 class="section-title">Travaillons ensemble</h2>
-        <p class="lead">{{ profile.availability.summary || 'Un projet, une opportunité ou simplement une question : écrivez-moi.' }}</p>
-        <div class="cta-actions">
-          <RouterLink to="/contact" class="btn btn-primary btn-lg">
-            Me contacter <Icon name="arrow-right" :size="18" />
-          </RouterLink>
-          <button type="button" class="btn btn-ghost btn-lg" @click="copy(profile.email)">
-            <Icon :name="copied ? 'check' : 'copy'" :size="17" />
-            {{ copied ? 'Email copié !' : 'Copier l’email' }}
-          </button>
-          <a v-if="profile.cv" :href="profile.cv" download class="btn btn-ghost btn-lg">
-            <Icon name="download" :size="17" /> Télécharger le CV
-          </a>
-        </div>
-      </div>
-    </section>
-
-    <p class="sr-only" aria-live="polite">{{ copied ? 'Adresse email copiée dans le presse-papiers' : '' }}</p>
   </div>
 </template>
 
 <script setup>
+import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { RouterLink } from 'vue-router'
 import Icon from '@/core/components/Icon.vue'
 import SectionHeader from '@/core/components/SectionHeader.vue'
 import ProjectGrid from '@/core/components/ProjectGrid.vue'
 import FlagshipProject from '@/core/components/FlagshipProject.vue'
-import { useCopy } from '@/core/composables/useCopy.js'
 import { profile, projects, parcours } from '@/data'
 
 const [firstName, ...rest] = profile.name.split(' ')
 const lastName    = rest.join(' ')
+const [city, country] = profile.location.split(',').map(s => s.trim())
 const flagship    = projects.find(p => p.saas)
 const featured    = projects.filter(p => p.featured && !p.saas)
 const internships = parcours.filter(p => p.type === 'stage')
 
-const { copied, copy } = useCopy()
+// Heure locale à Grenoble, utile aux recruteurs d'autres fuseaux
+const formatTime = () => (profile.timezone
+  ? new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: profile.timezone }).format(new Date())
+  : '')
+const localTime = ref(formatTime())
+let clock
+onMounted(() => { clock = setInterval(() => (localTime.value = formatTime()), 30_000) })
+onBeforeUnmount(() => clearInterval(clock))
 </script>
 
 <style scoped>
 /* ── Hero ── */
 .hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(var(--space-8), 6vw, 88px);
-  padding-top: calc(var(--nav-h) + clamp(44px, 8vw, 96px));
-  padding-bottom: clamp(var(--space-9), 7vw, 80px);
+  padding-top: calc(var(--nav-h) + clamp(var(--space-9), 9vw, 120px));
+  padding-bottom: clamp(var(--space-9), 7vw, 88px);
 }
-
 .status-pill {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 28px;
+  margin-bottom: var(--space-7);
   padding: 7px var(--space-4) 7px var(--space-3);
   border-radius: var(--r-lg);
   border: 1px solid var(--accent-border);
@@ -218,39 +177,51 @@ const { copied, copy } = useCopy()
   color: var(--text-2);
 }
 
-.hero-title {
-  margin-bottom: var(--space-5);
+.hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 410px);
+  align-items: end;
+  gap: var(--space-8) var(--space-10);
 }
 .hero-name {
-  display: block;
-  margin-bottom: var(--space-6);
-  font-family: var(--font-serif);
-  font-weight: 400;
   font-size: var(--fs-display);
-  line-height: 0.92;
-  letter-spacing: -0.035em;
+  font-weight: 700;
+  line-height: 0.88;
+  letter-spacing: -0.065em;
+  color: var(--text-1);
+}
+.hero-first {
+  display: block;
 }
 .hero-name em {
   display: block;
-  padding-right: 0.1em;
+  margin-top: 0.02em;
+  padding-right: 0.08em;
+  font-family: var(--font-serif);
+  font-size: 1.06em;
   font-style: italic;
-  background: linear-gradient(115deg, var(--text-1) 15%, var(--accent) 85%);
+  font-weight: 400;
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  background: var(--grad-text);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
+.hero-side {
+  display: grid;
+  gap: var(--space-5);
+  padding-bottom: var(--space-3);
+}
 .hero-role {
-  display: block;
-  font-size: clamp(1.25rem, 2.4vw, 1.625rem);
-  font-weight: 600;
-  line-height: 1.3;
-  letter-spacing: -0.015em;
+  font-size: clamp(1.25rem, 2vw, 1.5rem);
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
   color: var(--text-1);
 }
 .hero-pitch {
-  max-width: 54ch;
-  margin-bottom: 36px;
-  font-size: clamp(var(--fs-base), 1.6vw, 1.125rem);
+  font-size: var(--fs-md);
   line-height: 1.7;
   color: var(--text-2);
 }
@@ -258,7 +229,6 @@ const { copied, copy } = useCopy()
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
-  margin-bottom: var(--space-5);
 }
 .hero-links {
   display: flex;
@@ -279,273 +249,297 @@ const { copied, copy } = useCopy()
   color: var(--text-1);
 }
 
-/* Visuel du hero */
-.hero-visual {
-  position: relative;
-  justify-self: end;
-  width: 100%;
-  max-width: 400px;
-  aspect-ratio: 4 / 5;
-  overflow: hidden;
-  border-radius: var(--r-xl);
-  border: 1px solid var(--accent-border);
-  background:
-    radial-gradient(80% 60% at 70% 15%, var(--accent-soft), transparent 70%),
-    linear-gradient(160deg, var(--navy-600), var(--navy-850) 60%, var(--navy-900));
-  box-shadow: var(--shadow-pop);
+/* ── Bento ── */
+.bento {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: var(--space-4);
 }
-.hero-visual::before {
-  content: '';
+.t-about    { grid-column: span 5; }
+.t-portrait { grid-column: span 3; grid-row: span 2; }
+.t-place    { grid-column: span 4; }
+.t-path     { grid-column: span 5; }
+.t-figures  { grid-column: span 4; }
+.t-stack    { grid-column: 1 / -1; }
+
+.tile {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+}
+
+.about-text {
+  font-size: var(--fs-md);
+  line-height: 1.7;
+  color: var(--text-1);
+}
+
+/* Portrait ou monogramme */
+.t-portrait {
+  padding: 0;
+  align-content: stretch;
+  min-height: 320px;
+  background:
+    radial-gradient(90% 70% at 50% 0%, var(--accent-tint), transparent 70%),
+    radial-gradient(80% 60% at 50% 100%, var(--glow-sky), transparent 70%),
+    linear-gradient(170deg, var(--navy-700), var(--navy-900));
+}
+.t-portrait img {
   position: absolute;
   inset: 0;
-  background-image:
-    linear-gradient(var(--accent-faint) 1px, transparent 1px),
-    linear-gradient(90deg, var(--accent-faint) 1px, transparent 1px);
-  background-size: 32px 32px;
-  -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 80%);
-  mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, #000 30%, transparent 80%);
-}
-.hero-visual img {
-  position: relative;
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 .monogram {
   position: absolute;
-  inset: 0 0 12% 0;
+  inset: 0;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-serif);
-  font-size: clamp(8rem, 15vw, 12.5rem);
-  line-height: 1;
-  letter-spacing: -0.05em;
+  font-size: clamp(6rem, 11vw, 9rem);
+  font-weight: 700;
+  letter-spacing: -0.07em;
   color: var(--text-1);
+  background:
+    repeating-radial-gradient(circle at 50% 50%, transparent 0 46px, var(--border) 46px 47px);
 }
 .monogram em {
-  padding-right: 0.08em;
+  padding-right: 0.06em;
+  font-family: var(--font-serif);
   font-style: italic;
-  background: linear-gradient(120deg, var(--text-1) 10%, var(--accent) 80%);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  background: var(--grad-text);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
 }
-.hero-visual-caption {
+.portrait-caption {
   position: absolute;
   left: var(--space-4);
   right: var(--space-4);
   bottom: var(--space-4);
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--r-md);
-  border: 1px solid var(--border);
+  padding: 10px var(--space-4);
+  border-radius: var(--r-full);
+  border: 1px solid var(--border-strong);
   background: var(--nav-bg-solid);
   font-size: var(--fs-sm);
-  font-weight: 500;
+  font-weight: 600;
+  text-align: center;
   color: var(--text-1);
 }
-.hero-visual-caption .icon {
-  color: var(--accent);
-}
 
-/* ── Chiffres clés ── */
-.stats {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  border: 1px solid var(--border);
-  border-radius: var(--r-lg);
-  background: var(--fill-1);
-}
-.stat {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding: var(--space-6) clamp(18px, 2.5vw, 28px);
-}
-.stat + .stat {
-  border-left: 1px solid var(--border);
-}
-.stat-value {
-  margin-bottom: var(--space-2);
-  font-family: var(--font-serif);
-  font-size: clamp(2.25rem, 4vw, 3rem);
+/* Localisation */
+.place-city {
+  font-size: clamp(2rem, 3.4vw, 2.75rem);
+  font-weight: 650;
   line-height: 1;
+  letter-spacing: -0.045em;
   color: var(--text-1);
 }
-.stat-label {
+.place-meta {
+  margin-top: calc(-1 * var(--space-2));
   font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--text-1);
-}
-.stat-sub {
-  font-size: var(--fs-xs);
   color: var(--text-3);
 }
-
-/* ── Profil ── */
-.profile {
-  border-block: 1px solid var(--border);
-  background: linear-gradient(180deg, var(--fill-1), var(--fill-2));
-}
-.profile-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: start;
-  gap: clamp(var(--space-8), 6vw, 80px);
-}
-.profile-bio {
-  margin-bottom: var(--space-7);
-  font-size: var(--fs-md);
-  line-height: 1.8;
-  color: var(--text-2);
-}
-.profile-card {
-  padding: var(--space-2) var(--space-6);
-}
-.profile-row {
-  display: grid;
-  grid-template-columns: 170px minmax(0, 1fr);
-  gap: var(--space-4);
-  padding: var(--space-4) 0;
-}
-.profile-row + .profile-row {
-  border-top: 1px solid var(--border);
-}
-.profile-row dt {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  align-self: start;
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-3);
-  line-height: 1.9;
-}
-.profile-row dt .icon {
-  color: var(--accent);
-}
-.profile-row dd {
-  display: grid;
-  gap: 2px;
-  font-size: var(--fs-text);
-  color: var(--text-3);
-}
-.profile-row dd strong {
-  font-weight: 600;
-  color: var(--text-1);
-}
-.profile-row dd strong:not(:first-child) {
-  margin-top: 6px;
-}
-.profile-row .chip-list {
-  margin-top: 2px;
-}
-.skills-title {
-  margin-bottom: 14px;
-}
-.skill-groups {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
-}
-.skill-group {
-  padding: var(--space-5);
-}
-.skill-group:last-child:nth-child(odd) {
-  grid-column: 1 / -1;
-}
-.skill-group-title {
-  display: flex;
+.place-time {
+  display: inline-flex;
   align-items: center;
   gap: var(--space-2);
-  margin-bottom: var(--space-3);
   font-size: var(--fs-sm);
+  color: var(--text-2);
 }
-.skill-group-title::before {
+.place-time time {
+  font-weight: 650;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.place-time .icon {
+  color: var(--accent);
+}
+.langs {
+  display: grid;
+  gap: 2px;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+}
+.langs strong {
+  font-weight: 600;
+  color: var(--text-1);
+}
+.radar {
+  position: absolute;
+  z-index: -1;
+  right: -70px;
+  top: -70px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: repeating-radial-gradient(circle, transparent 0 26px, var(--accent-faint) 26px 27px);
+  -webkit-mask-image: radial-gradient(circle, #000 30%, transparent 70%);
+  mask-image: radial-gradient(circle, #000 30%, transparent 70%);
+}
+.radar::after {
   content: '';
-  width: 6px;
-  height: 6px;
-  border-radius: 2px;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
   background: var(--accent);
+  box-shadow: 0 0 0 6px var(--accent-soft), 0 0 24px var(--accent);
 }
 
-/* ── Appel à l'action ── */
-.cta-section {
-  padding-top: 0;
+/* Parcours */
+.path {
+  position: relative;
+  display: grid;
+  gap: var(--space-4);
+  padding-left: var(--space-5);
 }
-.cta-band {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-  padding: clamp(var(--space-9), 8vw, 96px) clamp(var(--space-5), 5vw, var(--space-10));
-  border-radius: var(--r-xl);
-  border: 1px solid var(--border-strong);
-  background:
-    radial-gradient(70% 90% at 50% 0%, var(--accent-soft), transparent 70%),
-    linear-gradient(180deg, var(--navy-700), var(--navy-850));
-  text-align: center;
+.path::before {
+  content: '';
+  position: absolute;
+  left: 4px;
+  top: 8px;
+  bottom: 8px;
+  width: 1px;
+  background: linear-gradient(180deg, var(--accent-border), var(--border));
 }
-.cta-actions {
+.path li {
+  position: relative;
+  display: grid;
+  gap: 2px;
+}
+.path li::before {
+  content: '';
+  position: absolute;
+  left: calc(-1 * var(--space-5) + 1px);
+  top: 6px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1.5px solid var(--accent);
+  background: var(--surface);
+}
+.path-when {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.path-what {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-3);
-  margin-top: 10px;
+  align-items: baseline;
+  gap: 0 var(--space-2);
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+}
+.path-what strong {
+  font-size: var(--fs-base);
+  font-weight: 600;
+  color: var(--text-1);
 }
 
-@media (max-width: 960px) {
-  .hero {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  /* Sans photo, le monogramme décoratif est masqué sur mobile ; avec photo, petit portrait */
-  .hero-visual {
-    display: none;
-  }
-  .hero-visual.has-photo {
-    display: block;
-    order: -1;
-    justify-self: start;
-    width: 112px;
-    aspect-ratio: 1;
-    border-radius: 50%;
-  }
-  .hero-visual.has-photo .hero-visual-caption {
-    display: none;
-  }
-  .profile-grid {
-    grid-template-columns: minmax(0, 1fr);
-  }
+/* Chiffres */
+.figures {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-5) var(--space-4);
 }
-@media (max-width: 720px) {
-  .stats {
+.figures div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+.figures dd {
+  font-size: clamp(2rem, 3.2vw, 2.5rem);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.05em;
+  background: var(--grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  font-variant-numeric: tabular-nums;
+}
+.figures dt {
+  display: grid;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-1);
+}
+.figures dt span {
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  color: var(--text-3);
+}
+
+/* Stack */
+.stack {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--space-6);
+}
+.stack-group {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+}
+.stack-title {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+/* ── Sections ── */
+.featured {
+  padding-top: 0;
+}
+
+@media (max-width: 1000px) {
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .bento {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-flow: dense;
   }
-  .stat:nth-child(3) {
-    border-left: none;
-  }
-  .stat:nth-child(n + 3) {
-    border-top: 1px solid var(--border);
-  }
+  .t-about,
+  .t-path,
+  .t-stack    { grid-column: 1 / -1; }
+  .t-portrait { grid-column: span 1; grid-row: span 2; }
+  .t-place,
+  .t-figures  { grid-column: span 1; }
 }
-@media (max-width: 560px) {
-  .skill-groups {
+@media (max-width: 640px) {
+  .bento {
     grid-template-columns: minmax(0, 1fr);
   }
-  .profile-card {
-    padding: var(--space-1) var(--space-5);
+  .t-portrait,
+  .t-place,
+  .t-figures {
+    grid-column: auto;
+    grid-row: auto;
   }
-  .profile-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--space-2);
+  /* Sans photo, le monogramme décoratif disparaît sur mobile */
+  .t-portrait:not(.has-photo) {
+    display: none;
   }
-  .hero-actions .btn,
-  .cta-actions .btn {
+  .t-portrait.has-photo {
+    min-height: 0;
+    aspect-ratio: 4 / 5;
+  }
+  .hero-actions .btn {
     flex: 1 1 auto;
   }
 }
