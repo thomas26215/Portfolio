@@ -1,297 +1,326 @@
 <template>
   <div class="parcours-page">
-    <PageHero
-      eyebrow="Parcours"
-      title="Formation & *expériences*"
-      lead="Trois ans de BUT Informatique à l'IUT2 de Grenoble, jalonnés de projets et de deux stages en entreprise."
-    />
+    <PageHead
+      label="Parcours"
+      title="Formation et expériences"
+      lead="Trois ans de BUT Informatique à l’IUT2 Grenoble, deux stages en entreprise et des projets personnels menés en parallèle, de l’application mobile au jeu vidéo."
+    >
+      <div v-reveal="180" class="head-actions">
+        <a v-if="profile.cv" :href="profile.cv" download class="btn btn-primary">
+          <Icon name="download" :size="16" /> Télécharger le CV
+        </a>
+        <a :href="profile.linkedin" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+          <Icon name="linkedin" :size="16" /> Profil LinkedIn
+        </a>
+      </div>
+    </PageHead>
 
-    <div class="container layout">
-      <div>
-        <div v-reveal="160" class="filters" role="group" aria-label="Filtrer par type">
-          <button
-            v-for="f in filters"
-            :key="f.key"
-            type="button"
-            class="filter"
-            :aria-pressed="type === f.key"
-            @click="type = f.key"
-          >
-            {{ f.label }} <span class="count">{{ countFor(f.key) }}</span>
-          </button>
-        </div>
-
-        <ol class="timeline">
-          <li v-for="item in items" :key="item.id" v-reveal class="tl-item" :class="{ current: item.current }">
-            <span class="tl-marker" aria-hidden="true"><Icon :name="item.icon" :size="18" /></span>
-            <article v-spotlight class="tl-card">
-              <p class="tl-period">
-                <Icon name="calendar" :size="14" />
-                {{ item.period }}
-                <span v-if="item.current" class="tl-current">En cours</span>
-              </p>
-              <h2 class="tl-title">{{ item.title }}</h2>
-              <p class="tl-org">{{ item.org }}</p>
-              <p class="tl-desc">{{ item.desc }}</p>
-
-              <div v-if="techTags(item.tags).length || hasProjects(item.sem)" class="tl-foot">
-                <ul v-if="techTags(item.tags).length" class="chip-list" aria-label="Technologies">
-                  <li v-for="t in techTags(item.tags)" :key="t" class="chip chip-sm">{{ tagLabels[t] }}</li>
-                </ul>
-                <RouterLink
-                  v-if="hasProjects(item.sem)"
-                  :to="{ path: '/projets', query: { cat: 'acad', sem: item.sem } }"
-                  class="link-arrow"
-                >
-                  Voir les projets du {{ item.sem }} <Icon name="arrow-right" :size="16" />
-                </RouterLink>
-              </div>
-            </article>
+    <div class="container">
+      <!-- ── Expériences ── -->
+      <section class="block" aria-labelledby="xp-title">
+        <h2 id="xp-title" v-reveal class="block-title">Expériences professionnelles</h2>
+        <ol class="entries">
+          <li v-for="x in experiences" :key="x.id" v-reveal class="entry">
+            <p class="entry-period">{{ x.period }}</p>
+            <div class="entry-body">
+              <h3 class="entry-title">{{ x.title }}</h3>
+              <p class="entry-org">{{ x.org }} · {{ x.place }}</p>
+              <p class="entry-desc">{{ x.desc }}</p>
+              <ul class="tags" aria-label="Technologies">
+                <li v-for="t in x.tech" :key="t" class="tag">{{ t }}</li>
+              </ul>
+              <RouterLink v-if="x.project" :to="`/projets/${x.project}`" class="link-arrow">
+                Voir le projet réalisé <Icon name="arrow-right" :size="16" />
+              </RouterLink>
+            </div>
           </li>
         </ol>
+      </section>
+
+      <!-- ── Formation ── -->
+      <section class="block" aria-labelledby="edu-title">
+        <h2 id="edu-title" v-reveal class="block-title">Formation</h2>
+        <ol class="entries">
+          <li v-for="e in education" :key="e.id" v-reveal class="entry">
+            <p class="entry-period">{{ e.period }}</p>
+            <div class="entry-body">
+              <h3 class="entry-title">{{ e.title }}</h3>
+              <p class="entry-org">{{ e.org }}</p>
+              <p class="entry-desc">{{ e.desc }}</p>
+
+              <ol v-if="e.semesters" class="semesters">
+                <li v-for="s in e.semesters" :key="s.sem" class="semester">
+                  <span class="sem-badge">{{ s.sem }}</span>
+                  <div class="sem-body">
+                    <p class="sem-period">{{ s.period }}</p>
+                    <p class="sem-desc">{{ s.desc }}</p>
+                  </div>
+                  <RouterLink
+                    v-if="projectCount(s.sem)"
+                    :to="{ path: '/projets', query: { cat: 'acad', sem: s.sem } }"
+                    class="sem-link"
+                    :aria-label="`${projectCount(s.sem)} projet${projectCount(s.sem) > 1 ? 's' : ''} du ${s.sem}`"
+                  >
+                    {{ projectCount(s.sem) }} projet{{ projectCount(s.sem) > 1 ? 's' : '' }} <Icon name="arrow-right" :size="14" />
+                  </RouterLink>
+                </li>
+              </ol>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <!-- ── Compléments ── -->
+      <div class="block extras">
+        <section aria-labelledby="other-title">
+          <h2 id="other-title" v-reveal class="block-title">Autres expériences</h2>
+          <ul class="mini-list">
+            <li v-for="o in otherExperiences" :key="o.id" v-reveal>
+              <p class="mini-period">{{ o.period }}</p>
+              <h3 class="mini-title">{{ o.title }}</h3>
+              <p class="mini-org">{{ o.org }}</p>
+              <p class="mini-desc">{{ o.desc }}</p>
+            </li>
+          </ul>
+        </section>
+
+        <section aria-labelledby="self-title">
+          <h2 id="self-title" v-reveal class="block-title">Autoformation</h2>
+          <ul class="mini-list">
+            <li v-for="s in selfLearning" :key="s.id" v-reveal>
+              <p class="mini-period">{{ s.period }}</p>
+              <h3 class="mini-title">{{ s.title }}</h3>
+              <p class="mini-desc">{{ s.desc }}</p>
+            </li>
+          </ul>
+        </section>
       </div>
 
-      <aside class="side">
-        <div v-reveal="200" class="card skills-card">
-          <h2 class="mini-title">Compétences par période</h2>
-          <ol class="steps">
-            <li v-for="s in skillTimeline" :key="s.label" class="step">
-              <p class="step-label">{{ s.label }}</p>
-              <ul class="chip-list">
-                <li v-for="k in s.skills" :key="k" class="chip chip-sm">{{ k }}</li>
-              </ul>
-            </li>
-          </ol>
-        </div>
-
-        <div v-reveal="260" class="card side-cta">
-          <p class="side-cta-title">Une question sur mon parcours&nbsp;?</p>
-          <RouterLink to="/contact" class="btn btn-primary">
-            Me contacter <Icon name="arrow-right" :size="16" />
-          </RouterLink>
-        </div>
-      </aside>
+      <!-- ── Progression ── -->
+      <section class="block" aria-labelledby="progress-title">
+        <h2 id="progress-title" v-reveal class="block-title">Progression technique</h2>
+        <ol v-reveal class="progress">
+          <li v-for="step in skillTimeline" :key="step.label" class="progress-step">
+            <p class="progress-label">{{ step.label }}</p>
+            <ul class="tags">
+              <li v-for="k in step.skills" :key="k" class="tag">{{ k }}</li>
+            </ul>
+          </li>
+        </ol>
+      </section>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import Icon from '@/core/components/Icon.vue'
-import PageHero from '@/core/components/PageHero.vue'
-import { parcours, projects, skillTimeline, parcoursTypes, tagLabels, techTags } from '@/data'
+import PageHead from '@/core/components/PageHead.vue'
+import { profile, projects, experiences, education, otherExperiences, selfLearning, skillTimeline } from '@/data'
 
-const filters = [{ key: 'all', label: 'Tout' }, ...Object.entries(parcoursTypes).map(([key, label]) => ({ key, label }))]
-const type = ref('all')
-
-const countFor = key => (key === 'all' ? parcours.length : parcours.filter(p => p.type === key).length)
-const items = computed(() => (type.value === 'all' ? parcours : parcours.filter(p => p.type === type.value)))
-
-const semestersWithProjects = new Set(projects.map(p => p.semester).filter(Boolean))
-const hasProjects = sem => semestersWithProjects.has(sem)
+const projectCount = sem => projects.filter(p => p.semester === sem).length
 </script>
 
 <style scoped>
 .parcours-page {
   padding-bottom: var(--section-y);
 }
-
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  align-items: start;
-  gap: clamp(var(--space-7), 5vw, var(--space-10));
-}
-
-.filters {
-  margin-bottom: var(--space-7);
-}
-
-/* Timeline */
-.timeline {
-  position: relative;
-  display: grid;
-  gap: var(--space-4);
-}
-.timeline::before {
-  content: '';
-  position: absolute;
-  left: 21px;
-  top: 28px;
-  bottom: 28px;
-  width: 1px;
-  background: linear-gradient(180deg, var(--accent-border), var(--border-strong) 25%, var(--border) 90%, transparent);
-}
-.tl-item {
-  display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
-  gap: 18px;
-}
-.tl-marker {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin-top: 14px;
-  border-radius: 50%;
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--text-3);
-}
-.tl-item.current .tl-marker {
-  border-color: var(--accent-border);
-  background: var(--surface-2);
-  color: var(--accent);
-  box-shadow: 0 0 0 5px var(--accent-faint);
-}
-
-.tl-card {
-  position: relative;
-  isolation: isolate;
-  padding: var(--space-5) var(--space-6);
-  border-radius: var(--r-lg);
-  border: 1px solid var(--border);
-  background: linear-gradient(180deg, var(--fill-2), transparent 60%), var(--surface);
-  transition: border-color 0.2s, background-color 0.2s;
-}
-.tl-card:hover {
-  border-color: var(--border-strong);
-  background: var(--fill-2);
-}
-.tl-item.current .tl-card {
-  border-color: var(--accent-border);
-  background: linear-gradient(180deg, var(--accent-faint), transparent 70%), var(--fill-1);
-}
-
-.tl-period {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  margin-bottom: var(--space-2);
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  letter-spacing: 0.03em;
-  color: var(--text-3);
-}
-.tl-current {
-  padding: 2px 9px;
-  border-radius: var(--r-full);
-  border: 1px solid var(--accent-border);
-  background: var(--accent-soft);
-  color: var(--accent);
-  letter-spacing: 0;
-}
-.tl-title {
-  font-size: var(--fs-md);
-}
-.tl-org {
-  margin-top: 2px;
-  font-size: var(--fs-sm);
-  color: var(--text-3);
-}
-.tl-desc {
-  margin-top: var(--space-3);
-  font-size: var(--fs-text);
-  line-height: 1.7;
-  color: var(--text-2);
-}
-.tl-foot {
+.head-actions {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-3);
-  margin-top: var(--space-3);
+  gap: var(--space-3);
+  margin-top: var(--space-2);
 }
 
-/* Colonne latérale */
-.side {
-  position: sticky;
-  top: calc(var(--nav-h) + var(--space-4));
+/* Chaque bloc : titre à gauche, contenu à droite (comme un CV) */
+.block {
   display: grid;
-  gap: var(--space-4);
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: var(--space-5) var(--space-8);
+  padding-block: var(--space-9);
+  border-top: 1px solid var(--line);
 }
-.skills-card {
-  padding: var(--space-6);
-}
-.skills-card .mini-title {
-  margin-bottom: var(--space-5);
-}
-.steps {
-  display: grid;
-  gap: 18px;
-}
-.step {
-  position: relative;
-  padding-left: var(--space-6);
-}
-.step::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 5px;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  border: 1.5px solid var(--accent);
-  background: var(--surface);
-}
-.step::after {
-  content: '';
-  position: absolute;
-  left: 4.5px;
-  top: 19px;
-  bottom: -14px;
-  width: 1px;
-  background: var(--border-strong);
-}
-.step:last-child::after {
-  display: none;
-}
-.step-label {
-  margin-bottom: var(--space-2);
-  font-size: var(--fs-sm);
+.block-title {
+  font-size: var(--fs-lg);
   font-weight: 600;
-  color: var(--text-1);
+  letter-spacing: -0.02em;
 }
 
-.side-cta {
+.entries {
+  display: grid;
+  gap: var(--space-9);
+}
+.entry {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: var(--space-2) var(--space-6);
+}
+.entry-period {
+  padding-top: 4px;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
+}
+.entry-body {
   display: grid;
   justify-items: start;
-  gap: 14px;
-  padding: 22px var(--space-6);
+  gap: var(--space-2);
 }
-.side-cta-title {
+.entry-title {
+  font-size: var(--fs-lg);
+  letter-spacing: -0.02em;
+}
+.entry-org {
+  margin-top: -4px;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--accent);
+}
+.entry-desc {
+  max-width: 68ch;
+  line-height: 1.7;
+}
+.entry-body .tags {
+  margin-top: var(--space-2);
+}
+
+/* Semestres du BUT */
+.semesters {
+  width: 100%;
+  margin-top: var(--space-4);
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.semester {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+}
+.semester + .semester {
+  border-top: 1px solid var(--line);
+}
+.sem-badge {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 28px;
+  border-radius: 6px;
+  border: 1px solid var(--accent-line);
+  background: var(--accent-soft);
+  font-size: var(--fs-xs);
+  font-weight: 650;
+  color: var(--accent);
+}
+.sem-period {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--text-3);
+}
+.sem-desc {
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+  color: var(--text-2);
+}
+.sem-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 28px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--accent);
+}
+.sem-link .icon {
+  transition: transform 0.25s var(--ease);
+}
+.sem-link:hover .icon {
+  transform: translateX(3px);
+}
+
+/* Compléments */
+.extras {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-9) var(--space-8);
+}
+.extras .block-title {
+  margin-bottom: var(--space-5);
+}
+.mini-list {
+  display: grid;
+  gap: var(--space-5);
+}
+.mini-period {
+  font-size: var(--fs-xs);
+  font-weight: 500;
+  color: var(--text-3);
+}
+.mini-title {
+  margin-top: 2px;
+  font-size: var(--fs-base);
+  letter-spacing: -0.01em;
+}
+.mini-org {
+  font-size: var(--fs-sm);
+  color: var(--accent);
+}
+.mini-desc {
+  margin-top: var(--space-1);
+  font-size: var(--fs-sm);
+  line-height: 1.6;
+}
+
+/* Progression */
+.progress {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+.progress-step {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 2px solid var(--line-strong);
+}
+.progress-step:last-child {
+  border-top-color: var(--accent);
+}
+.progress-label {
+  font-size: var(--fs-sm);
   font-weight: 600;
   color: var(--text-1);
 }
 
-@media (max-width: 960px) {
-  .layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .side {
-    position: static;
+@media (max-width: 1000px) {
+  .progress {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
-@media (max-width: 560px) {
-  .timeline::before {
-    left: 17px;
+@media (max-width: 860px) {
+  .block {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .tl-item {
-    grid-template-columns: 36px minmax(0, 1fr);
-    gap: var(--space-3);
+  .extras {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .tl-marker {
-    width: 36px;
-    height: 36px;
+}
+@media (max-width: 640px) {
+  .entry {
+    grid-template-columns: minmax(0, 1fr);
   }
-  .tl-card {
-    padding: var(--space-4) 18px;
+  .semester {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .sem-link {
+    grid-column: 2;
+  }
+  .progress {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>

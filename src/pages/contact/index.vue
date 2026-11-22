@@ -1,16 +1,16 @@
 <template>
   <div class="contact-page">
-    <PageHero
-      eyebrow="Contact"
-      title="Travaillons *ensemble*"
-      :lead="profile.availability.summary || 'Le plus simple pour me joindre : le formulaire ci-dessous, ou directement par email.'"
+    <PageHead
+      label="Contact"
+      title="Travaillons ensemble"
+      :lead="profile.availability.summary || 'Une opportunité, un projet ou une question : le plus simple est le formulaire ci-dessous, ou directement par e-mail.'"
     />
 
     <div class="container layout">
       <section v-reveal="160" class="card form-card" aria-labelledby="form-title">
-        <h2 id="form-title" class="form-title">Écrire un message</h2>
+        <h2 id="form-title" class="title-3">Écrire un message</h2>
         <p class="form-intro">
-          En validant, votre messagerie va s'ouvrir avec le message prêt à être envoyé à
+          En validant, votre messagerie s’ouvre avec le message prêt à être envoyé à
           <strong>{{ profile.email }}</strong>.
         </p>
 
@@ -32,7 +32,7 @@
             </div>
 
             <div class="field">
-              <label for="c-email" class="field-label">Votre email</label>
+              <label for="c-email" class="field-label">Votre e-mail</label>
               <input
                 id="c-email"
                 v-model.trim="form.email"
@@ -85,12 +85,12 @@
           <div v-if="opened" class="notice" role="status">
             <Icon name="check" :size="18" :stroke-width="2.25" />
             <p>
-              Votre messagerie va s'ouvrir avec le message pré-rempli : il ne reste qu'à l'envoyer.
-              Rien ne s'ouvre&nbsp;? Écrivez-moi directement à <strong>{{ profile.email }}</strong>.
+              Votre messagerie va s’ouvrir avec le message pré-rempli : il ne reste qu’à l’envoyer.
+              Rien ne s’ouvre&nbsp;? Écrivez-moi directement à <strong>{{ profile.email }}</strong>.
             </p>
-            <button type="button" class="btn btn-ghost" @click="copy(profile.email)">
+            <button type="button" class="btn btn-secondary" @click="copy(profile.email)">
               <Icon :name="copied ? 'check' : 'copy'" :size="16" />
-              {{ copied ? 'Email copié !' : 'Copier l’email' }}
+              {{ copied ? 'Adresse copiée' : 'Copier l’adresse' }}
             </button>
           </div>
         </form>
@@ -105,8 +105,8 @@
           </div>
         </div>
 
-        <div v-reveal="260" class="card side-card">
-          <h2 class="mini-title">Contact direct</h2>
+        <div v-reveal="240" class="card side-card">
+          <h2 class="side-title">Contact direct</h2>
           <div class="email-box">
             <a :href="`mailto:${profile.email}`" class="email-link">
               <Icon name="mail" :size="18" /><span>{{ profile.email }}</span>
@@ -114,8 +114,8 @@
             <button
               type="button"
               class="icon-btn"
-              :aria-label="copied ? 'Email copié' : 'Copier l’email'"
-              :title="copied ? 'Email copié' : 'Copier l’email'"
+              :aria-label="copied ? 'Adresse copiée' : 'Copier l’adresse e-mail'"
+              :title="copied ? 'Adresse copiée' : 'Copier l’adresse e-mail'"
               @click="copy(profile.email)"
             >
               <Icon :name="copied ? 'check' : 'copy'" :size="16" />
@@ -144,8 +144,14 @@
           </ul>
         </div>
 
+        <div v-reveal="280" class="card side-card">
+          <h2 class="side-title">Localisation</h2>
+          <p class="place"><Icon name="map-pin" :size="18" />{{ profile.location }}</p>
+          <p class="place-detail">{{ profile.remote }}</p>
+        </div>
+
         <div v-if="profile.availability.items.length" v-reveal="320" class="card side-card">
-          <h2 class="mini-title">Disponibilités</h2>
+          <h2 class="side-title">Disponibilités</h2>
           <ul class="avail">
             <li v-for="a in profile.availability.items" :key="a.label" :class="`avail-${a.state}`">
               <span class="avail-dot" aria-hidden="true"></span>
@@ -159,14 +165,14 @@
       </aside>
     </div>
 
-    <p class="sr-only" aria-live="polite">{{ copied ? 'Adresse email copiée dans le presse-papiers' : '' }}</p>
+    <p class="sr-only" aria-live="polite">{{ copied ? 'Adresse e-mail copiée dans le presse-papiers' : '' }}</p>
   </div>
 </template>
 
 <script setup>
 import { ref, reactive, computed, nextTick } from 'vue'
 import Icon from '@/core/components/Icon.vue'
-import PageHero from '@/core/components/PageHero.vue'
+import PageHead from '@/core/components/PageHead.vue'
 import { useCopy } from '@/core/composables/useCopy.js'
 import { profile } from '@/data'
 
@@ -174,11 +180,11 @@ import { profile } from '@/data'
 const MAX_LENGTH = 1500
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+(\.[^\s@.]+)*\.\p{L}{2,}$/u
 
-const subjects = ['Opportunité pro', 'Collaboration', 'Question technique', 'Autre']
+const subjects = ['Opportunité professionnelle', 'Projet ou collaboration', 'Question technique', 'Autre']
 const channels = [
   { label: 'LinkedIn', icon: 'linkedin', href: profile.linkedin },
   { label: 'GitHub',   icon: 'github',   href: profile.github },
-  { label: 'Site',     icon: 'globe',    href: profile.website },
+  { label: 'LiftConnect', icon: 'globe', href: profile.website },
 ].map(c => ({ ...c, value: c.href.replace(/^https?:\/\/(www\.)?/, '') }))
 
 const form = reactive({ name: '', email: '', subject: '', message: '' })
@@ -188,8 +194,8 @@ const opened = ref(false)
 const errors = computed(() => ({
   name: form.name ? '' : 'Indiquez votre nom.',
   email: !form.email
-    ? 'Indiquez votre email, pour que je puisse vous répondre.'
-    : EMAIL_PATTERN.test(form.email) ? '' : 'Cet email ne semble pas valide (ex. jean.dupont@exemple.fr).',
+    ? 'Indiquez votre e-mail, pour que je puisse vous répondre.'
+    : EMAIL_PATTERN.test(form.email) ? '' : 'Cet e-mail ne semble pas valide (ex. jean.dupont@exemple.fr).',
   message: form.message.trim().length >= 10 ? '' : 'Votre message doit contenir au moins 10 caractères.',
 }))
 
@@ -217,23 +223,18 @@ const { copied, copy } = useCopy()
 
 .layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-columns: minmax(0, 1fr) 360px;
   align-items: start;
-  gap: clamp(var(--space-6), 4vw, var(--space-8));
+  gap: var(--space-6);
 }
 
 /* Formulaire */
 .form-card {
-  padding: clamp(var(--space-6), 4vw, var(--space-8));
+  padding: clamp(var(--space-6), 4vw, var(--space-9));
   border-radius: var(--r-xl);
 }
-.form-title {
-  font-size: var(--fs-h3);
-  font-weight: 650;
-  letter-spacing: -0.035em;
-}
 .form-intro {
-  margin: var(--space-2) 0 30px;
+  margin: var(--space-2) 0 var(--space-7);
   font-size: var(--fs-sm);
   line-height: 1.6;
   color: var(--text-3);
@@ -266,11 +267,10 @@ legend.field-label {
 .option span {
   display: inline-flex;
   align-items: center;
-  min-height: var(--tap);
-  padding: 0 var(--space-4);
-  border-radius: var(--r-full);
-  border: 1px solid var(--border-strong);
-  background: var(--fill-1);
+  min-height: 40px;
+  padding: 0 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line-strong);
   font-size: var(--fs-sm);
   font-weight: 500;
   color: var(--text-2);
@@ -278,11 +278,11 @@ legend.field-label {
   transition: color 0.2s, background-color 0.2s, border-color 0.2s;
 }
 .option:hover span {
-  border-color: var(--border-hover);
+  border-color: var(--line-hover);
   color: var(--text-1);
 }
 .option.checked span {
-  border-color: var(--accent-border);
+  border-color: var(--accent-line);
   background: var(--accent-soft);
   color: var(--accent);
 }
@@ -316,7 +316,7 @@ legend.field-label {
   gap: var(--space-3);
   padding: var(--space-4) 18px;
   border-radius: var(--r-md);
-  border: 1px solid var(--accent-border);
+  border: 1px solid var(--accent-line);
   background: var(--accent-soft);
   font-size: var(--fs-sm);
   line-height: 1.6;
@@ -341,8 +341,8 @@ legend.field-label {
   align-items: center;
   gap: 14px;
   padding: 18px var(--space-5);
-  border-color: var(--accent-border);
-  background: linear-gradient(135deg, var(--accent-soft), transparent 70%), var(--surface);
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
 }
 .status-label {
   font-weight: 600;
@@ -350,14 +350,19 @@ legend.field-label {
 }
 .status-detail {
   font-size: var(--fs-sm);
-  color: var(--text-3);
+  color: var(--text-2);
 }
 
 .side-card {
-  padding: 22px;
+  padding: var(--space-5) 22px;
 }
-.side-card .mini-title {
+.side-title {
   margin-bottom: 14px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-3);
 }
 
 .email-box {
@@ -367,8 +372,8 @@ legend.field-label {
   margin-bottom: 10px;
   padding: var(--space-1) var(--space-1) var(--space-1) 14px;
   border-radius: var(--r-md);
-  border: 1px solid var(--border-strong);
-  background: var(--fill-1);
+  border: 1px solid var(--line-strong);
+  background: var(--surface-2);
 }
 .email-link {
   display: flex;
@@ -417,7 +422,7 @@ legend.field-label {
   height: 38px;
   flex-shrink: 0;
   border-radius: 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   background: var(--surface-2);
   color: var(--text-2);
 }
@@ -441,11 +446,28 @@ legend.field-label {
 .channel-arrow {
   margin-left: auto;
   color: var(--text-3);
-  transition: color 0.2s, transform 0.25s var(--ease-out);
+  transition: color 0.2s, transform 0.25s var(--ease);
 }
 .channel:hover .channel-arrow {
   color: var(--accent);
   transform: translate(2px, -2px);
+}
+
+.place {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+.place .icon {
+  color: var(--accent);
+}
+.place-detail {
+  margin-top: 2px;
+  padding-left: 28px;
+  font-size: var(--fs-sm);
+  color: var(--text-3);
 }
 
 .avail {
@@ -486,8 +508,6 @@ legend.field-label {
   .field-row {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-@media (max-width: 480px) {
   .submit {
     justify-self: stretch;
   }

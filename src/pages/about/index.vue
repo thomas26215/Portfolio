@@ -1,543 +1,578 @@
 <template>
   <div class="home">
-    <!-- ── Hero ───────────────────────────────────────────────── -->
-    <section class="hero container" aria-labelledby="hero-title">
-      <p v-if="profile.status.label" v-reveal class="status-pill">
-        <span class="live-dot" aria-hidden="true"></span>
-        <span>{{ profile.status.label }}<span v-if="profile.status.detail" class="status-pill-detail"> · {{ profile.status.detail }}</span></span>
-      </p>
+    <!-- ── Introduction ───────────────────────────────────────── -->
+    <section class="container hero" aria-labelledby="hero-title">
+      <div class="hero-text">
+        <p v-if="profile.status.label" v-reveal class="status-pill">
+          <span class="live-dot" aria-hidden="true"></span>
+          <strong>{{ profile.status.label }}</strong>
+          <span v-if="profile.status.detail">· {{ profile.status.detail }}</span>
+        </p>
+        <p v-reveal class="label label-accent">{{ profile.name }} — {{ profile.title }}</p>
+        <h1 id="hero-title" v-reveal="60" class="title-1 hero-title">{{ profile.headline }}</h1>
+        <p v-reveal="120" class="lead hero-lead">{{ profile.pitch }}</p>
 
-      <div class="hero-grid">
-        <h1 id="hero-title" v-reveal="60" class="hero-name">
-          <span class="hero-first">{{ firstName }}</span> <em>{{ lastName }}</em><span class="sr-only">, {{ profile.title }}</span>
-        </h1>
+        <div v-reveal="180" class="hero-actions">
+          <RouterLink to="/projets" class="btn btn-primary btn-lg">
+            Voir les projets <Icon name="arrow-right" :size="18" />
+          </RouterLink>
+          <RouterLink to="/contact" class="btn btn-secondary btn-lg">Me contacter</RouterLink>
+          <a v-if="profile.cv" :href="profile.cv" download class="btn btn-secondary btn-lg">
+            <Icon name="download" :size="18" /> CV
+          </a>
+        </div>
 
-        <div v-reveal="180" class="hero-side">
-          <p class="hero-role" aria-hidden="true">{{ profile.title }}</p>
-          <p class="hero-pitch">{{ profile.pitch }}</p>
-          <div class="hero-actions">
-            <RouterLink to="/projets" class="btn btn-primary btn-lg">
-              Voir mes projets <Icon name="arrow-right" :size="18" />
-            </RouterLink>
-            <RouterLink to="/contact" class="btn btn-ghost btn-lg">Me contacter</RouterLink>
-            <a v-if="profile.cv" :href="profile.cv" download class="btn btn-ghost btn-lg" aria-label="Télécharger le CV">
-              <Icon name="download" :size="18" /> CV
-            </a>
+        <ul v-reveal="240" class="hero-links">
+          <li><a :href="profile.github" target="_blank" rel="noopener noreferrer"><Icon name="github" :size="17" />GitHub</a></li>
+          <li><a :href="profile.linkedin" target="_blank" rel="noopener noreferrer"><Icon name="linkedin" :size="17" />LinkedIn</a></li>
+          <li><span><Icon name="map-pin" :size="17" />{{ profile.location }}</span></li>
+        </ul>
+      </div>
+
+      <RouterLink v-reveal="200" :to="`/projets/${flagship.id}`" class="hero-visual" :aria-label="`Voir le projet ${flagship.title}`">
+        <img
+          v-for="(shot, i) in heroShots"
+          :key="shot.src"
+          :src="shot.src"
+          :alt="shot.alt"
+          :width="shot.w"
+          :height="shot.h"
+          class="hero-screen"
+          :class="`hero-screen-${i + 1}`"
+          :fetchpriority="i === 0 ? 'high' : undefined"
+          decoding="async"
+        />
+        <span class="hero-chip">
+          <img :src="flagship.logo" alt="" width="28" height="28" />
+          <span><strong>{{ flagship.title }}</strong> App Store · Google Play</span>
+        </span>
+      </RouterLink>
+    </section>
+
+    <!-- ── Repères ────────────────────────────────────────────── -->
+    <section class="container" aria-label="En bref">
+      <ul v-reveal class="facts">
+        <li v-for="f in facts" :key="f.title">
+          <Icon :name="f.icon" :size="20" />
+          <div>
+            <p class="fact-title">{{ f.title }}</p>
+            <p class="fact-detail">{{ f.detail }}</p>
           </div>
-          <ul class="hero-links">
-            <li>
-              <a :href="profile.github" target="_blank" rel="noopener noreferrer"><Icon name="github" :size="18" />GitHub</a>
-            </li>
-            <li>
-              <a :href="profile.linkedin" target="_blank" rel="noopener noreferrer"><Icon name="linkedin" :size="18" />LinkedIn</a>
-            </li>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ── Projets phares ─────────────────────────────────────── -->
+    <section id="projets" class="section container" aria-labelledby="featured-title">
+      <SectionHead
+        label="Projets phares"
+        title="Des produits conçus de bout en bout"
+        title-id="featured-title"
+        lead="Conception, développement, tests et publication : trois projets personnels menés seul, du premier écran à la mise en ligne."
+      >
+        <RouterLink to="/projets" class="link-arrow">Tous les projets ({{ projects.length }}) <Icon name="arrow-right" :size="16" /></RouterLink>
+      </SectionHead>
+
+      <div class="features">
+        <FeaturedProject v-for="(p, i) in featured" :key="p.id" v-reveal :project="p" :reverse="i % 2 === 1" />
+      </div>
+    </section>
+
+    <!-- ── Autres projets ─────────────────────────────────────── -->
+    <section class="section container" aria-labelledby="more-title">
+      <SectionHead label="Autres projets" title="Outils, applications et expérimentations" title-id="more-title" />
+      <ProjectGrid :projects="spotlight">
+        <li v-reveal="(spotlight.length % 3) * 60">
+          <RouterLink to="/projets" class="more-tile">
+            <span class="more-count">{{ projects.length - featured.length - spotlight.length }}</span>
+            <span class="more-text">autres projets : personnels, en entreprise et en formation</span>
+            <span class="link-arrow">Voir tous les projets <Icon name="arrow-right" :size="16" /></span>
+          </RouterLink>
+        </li>
+      </ProjectGrid>
+    </section>
+
+    <!-- ── Expérience ─────────────────────────────────────────── -->
+    <section id="experience" class="section container" aria-labelledby="xp-title">
+      <SectionHead label="Expérience" title="En entreprise et en formation" title-id="xp-title">
+        <RouterLink to="/parcours" class="link-arrow">Tout le parcours <Icon name="arrow-right" :size="16" /></RouterLink>
+      </SectionHead>
+
+      <ol class="xp">
+        <li v-for="x in timeline" :key="x.id" v-reveal class="xp-item">
+          <p class="xp-period">{{ x.period }}</p>
+          <div class="xp-body">
+            <h3 class="xp-title">{{ x.title }}</h3>
+            <p class="xp-org">{{ x.org }}<template v-if="x.place"> · {{ x.place }}</template></p>
+            <p class="xp-desc">{{ x.desc }}</p>
+            <ul v-if="x.tech" class="tags" aria-label="Technologies">
+              <li v-for="t in x.tech" :key="t" class="tag">{{ t }}</li>
+            </ul>
+          </div>
+          <RouterLink v-if="x.project" :to="`/projets/${x.project}`" class="link-arrow xp-link">
+            Le projet <Icon name="arrow-right" :size="16" />
+          </RouterLink>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ── Compétences ────────────────────────────────────────── -->
+    <section id="competences" class="section container" aria-labelledby="skills-title">
+      <SectionHead label="Compétences" title="Technologies et outils" title-id="skills-title" />
+      <div v-reveal class="skills">
+        <div v-for="group in profile.skills" :key="group.label" class="skill-group">
+          <h3 class="skill-title"><Icon :name="group.icon" :size="18" />{{ group.label }}</h3>
+          <ul class="tags">
+            <li v-for="s in group.items" :key="s" class="tag">{{ s }}</li>
           </ul>
         </div>
       </div>
     </section>
 
-    <!-- ── Profil en bento ────────────────────────────────────── -->
-    <section id="profil" class="container" aria-labelledby="profile-title">
-      <h2 id="profile-title" class="sr-only">Profil</h2>
-      <div class="bento">
-        <article v-spotlight v-reveal class="tile t-about">
-          <h3 class="tile-label"><Icon name="user" :size="15" />À propos</h3>
-          <p class="about-text">{{ profile.bio }}</p>
-          <ul class="chip-list" aria-label="Centres d'intérêt">
-            <li v-for="it in profile.interests" :key="it.label" class="chip">
-              <Icon :name="it.icon" :size="14" />{{ it.label }}
-            </li>
-          </ul>
-        </article>
+    <!-- ── À propos ───────────────────────────────────────────── -->
+    <section id="a-propos" class="section container" aria-labelledby="about-title">
+      <div class="about">
+        <div v-reveal class="about-text">
+          <p class="label label-accent">À propos</p>
+          <h2 id="about-title" class="title-2">En quelques mots</h2>
+          <div class="prose">
+            <p v-for="(paragraph, i) in profile.bio" :key="i">{{ paragraph }}</p>
+          </div>
+        </div>
 
-        <figure v-reveal="80" class="tile t-portrait" :class="{ 'has-photo': profile.photo }">
-          <img v-if="profile.photo" :src="profile.photo" :alt="`Portrait de ${profile.name}`" width="800" height="1000" fetchpriority="high" />
-          <span v-else class="monogram" aria-hidden="true">{{ firstName[0] }}<em>{{ lastName[0] }}</em></span>
-          <figcaption class="portrait-caption">{{ profile.name }}</figcaption>
-        </figure>
-
-        <article v-spotlight v-reveal="140" class="tile t-place">
-          <h3 class="tile-label"><Icon name="map-pin" :size="15" />Basé à</h3>
-          <p class="place-city">{{ city }}</p>
-          <p class="place-meta">{{ country }} · {{ profile.locationDetail }}</p>
-          <p v-if="localTime" class="place-time">
-            <Icon name="clock" :size="15" /><time>{{ localTime }}</time> heure locale
-          </p>
-          <ul class="langs" aria-label="Langues">
-            <li v-for="l in profile.languages" :key="l.label"><strong>{{ l.label }}</strong> · {{ l.level }}</li>
-          </ul>
-          <span class="radar" aria-hidden="true"></span>
-        </article>
-
-        <article v-spotlight v-reveal class="tile t-path">
-          <h3 class="tile-label"><Icon name="graduation" :size="15" />Parcours</h3>
-          <ol class="path">
-            <li>
-              <span class="path-when">{{ profile.education.period }}</span>
-              <span class="path-what"><strong>{{ profile.education.label }}</strong>{{ profile.education.school }}</span>
-            </li>
-            <li v-for="s in internships" :key="s.id">
-              <span class="path-when">{{ s.period }}</span>
-              <span class="path-what"><strong>{{ s.org.split(' · ')[0] }}</strong>Stage</span>
-            </li>
-          </ol>
-          <RouterLink to="/parcours" class="link-arrow">Tout le parcours <Icon name="arrow-right" :size="16" /></RouterLink>
-        </article>
-
-        <article v-spotlight v-reveal="80" class="tile t-figures">
-          <h3 class="tile-label"><Icon name="chart" :size="15" />En chiffres</h3>
-          <dl class="figures">
-            <div v-for="s in profile.stats" :key="s.label">
-              <dt>{{ s.label }}<span>{{ s.sub }}</span></dt>
-              <dd>{{ s.value }}</dd>
+        <aside v-reveal="100" class="about-card card">
+          <img v-if="profile.photo" :src="profile.photo" :alt="`Portrait de ${profile.name}`" class="about-photo" width="600" height="600" loading="lazy" />
+          <dl class="about-facts">
+            <div>
+              <dt><Icon name="map-pin" :size="16" />Localisation</dt>
+              <dd>{{ profile.location }}<span>{{ profile.remote }}</span></dd>
+            </div>
+            <div>
+              <dt><Icon name="graduation" :size="16" />Formation</dt>
+              <dd>{{ profile.education.label }}<span>{{ profile.education.school }} · {{ profile.education.period }}</span></dd>
+            </div>
+            <div>
+              <dt><Icon name="languages" :size="16" />Langues</dt>
+              <dd v-for="l in profile.languages" :key="l.label">{{ l.label }}<span>{{ l.level }}</span></dd>
+            </div>
+            <div>
+              <dt><Icon name="sparkles" :size="16" />En dehors du code</dt>
+              <dd>{{ profile.interests.join(' · ') }}</dd>
             </div>
           </dl>
-        </article>
-
-        <article v-spotlight v-reveal="80" class="tile t-stack">
-          <h3 class="tile-label"><Icon name="layers" :size="15" />Stack &amp; outils</h3>
-          <div class="stack">
-            <div v-for="cat in profile.skillCategories" :key="cat.label" class="stack-group">
-              <h4 class="stack-title">{{ cat.label }}</h4>
-              <ul class="chip-list">
-                <li v-for="s in cat.skills" :key="s" class="chip chip-sm">{{ s }}</li>
-              </ul>
-            </div>
-          </div>
-        </article>
+        </aside>
       </div>
-    </section>
-
-    <!-- ── Projet phare ───────────────────────────────────────── -->
-    <section class="section container" aria-labelledby="flagship-title">
-      <SectionHeader eyebrow="Projet phare" title="Mon *SaaS* en production" title-id="flagship-title" />
-      <FlagshipProject v-reveal :project="flagship" heading-tag="h3" />
-    </section>
-
-    <!-- ── Projets sélectionnés ───────────────────────────────── -->
-    <section class="section featured container" aria-labelledby="featured-title">
-      <SectionHeader eyebrow="Sélection" title="Projets *sélectionnés*" title-id="featured-title">
-        <RouterLink to="/projets" class="btn btn-ghost">
-          Tous les projets ({{ projects.length }}) <Icon name="arrow-right" :size="16" />
-        </RouterLink>
-      </SectionHeader>
-      <ProjectGrid :projects="featured" />
     </section>
   </div>
 </template>
 
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { RouterLink } from 'vue-router'
 import Icon from '@/core/components/Icon.vue'
-import SectionHeader from '@/core/components/SectionHeader.vue'
+import SectionHead from '@/core/components/SectionHead.vue'
 import ProjectGrid from '@/core/components/ProjectGrid.vue'
-import FlagshipProject from '@/core/components/FlagshipProject.vue'
-import { profile, projects, parcours } from '@/data'
+import FeaturedProject from '@/core/components/FeaturedProject.vue'
+import { profile, projects, orderedProjects, experiences, education } from '@/data'
 
-const [firstName, ...rest] = profile.name.split(' ')
-const lastName    = rest.join(' ')
-const [city, country] = profile.location.split(',').map(s => s.trim())
-const flagship    = projects.find(p => p.saas)
-const featured    = projects.filter(p => p.featured && !p.saas)
-const internships = parcours.filter(p => p.type === 'stage')
+const featured  = orderedProjects.filter(p => p.featured)
+const spotlight = orderedProjects.filter(p => p.spotlight)
+const flagship  = featured[0]
+// Écran principal devant, écran de séance derrière
+const heroShots = [flagship.media.items[0], flagship.media.items[1]]
 
-// Heure locale à Grenoble, utile aux recruteurs d'autres fuseaux
-const formatTime = () => (profile.timezone
-  ? new Intl.DateTimeFormat('fr-FR', { hour: '2-digit', minute: '2-digit', timeZone: profile.timezone }).format(new Date())
-  : '')
-const localTime = ref(formatTime())
-let clock
-onMounted(() => { clock = setInterval(() => (localTime.value = formatTime()), 30_000) })
-onBeforeUnmount(() => clearInterval(clock))
+const count = cat => projects.filter(p => p.category === cat).length
+const facts = [
+  { icon: 'smartphone', title: `${flagship.title} en production`, detail: 'Publiée sur l’App Store et Google Play' },
+  { icon: 'briefcase',  title: `${experiences.length} stages en entreprise`, detail: experiences.map(x => x.org).reverse().join(' · ') },
+  { icon: 'graduation', title: profile.education.label, detail: `${profile.education.school} · ${profile.education.period}` },
+  { icon: 'layers',     title: `${projects.length} projets`, detail: `${count('perso')} personnels, ${count('stage')} en entreprise, ${count('acad')} en formation` },
+]
+
+const timeline = [...experiences, education[0]]
 </script>
 
 <style scoped>
-/* ── Hero ── */
+/* ── Introduction ── */
 .hero {
-  padding-top: calc(var(--nav-h) + clamp(var(--space-9), 9vw, 120px));
-  padding-bottom: clamp(var(--space-9), 7vw, 88px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-9) var(--space-10);
+  padding-top: calc(var(--nav-h) + clamp(48px, 7vw, 96px));
+  padding-bottom: clamp(var(--space-9), 6vw, 80px);
+}
+.hero-text {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-5);
 }
 .status-pill {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  margin-bottom: var(--space-7);
-  padding: 7px var(--space-4) 7px var(--space-3);
-  border-radius: var(--r-lg);
-  border: 1px solid var(--accent-border);
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: 6px 14px 6px 12px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--accent-line);
   background: var(--accent-soft);
   font-size: var(--fs-sm);
+  color: var(--text-2);
+}
+.status-pill strong {
   font-weight: 600;
-  line-height: 1.4;
   color: var(--accent);
 }
-.status-pill-detail {
-  font-weight: 500;
-  color: var(--text-2);
+.hero-title {
+  max-width: 19ch;
+  font-size: clamp(2.25rem, 4.6vw, 3.5rem);
 }
-
-.hero-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(300px, 410px);
-  align-items: end;
-  gap: var(--space-8) var(--space-10);
-}
-.hero-name {
-  font-size: var(--fs-display);
-  font-weight: 700;
-  line-height: 0.88;
-  letter-spacing: -0.065em;
-  color: var(--text-1);
-}
-.hero-first {
-  display: block;
-}
-.hero-name em {
-  display: block;
-  margin-top: 0.02em;
-  padding-right: 0.08em;
-  font-family: var(--font-serif);
-  font-size: 1.06em;
-  font-style: italic;
-  font-weight: 400;
-  line-height: 0.92;
-  letter-spacing: -0.03em;
-  background: var(--grad-text);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-.hero-side {
-  display: grid;
-  gap: var(--space-5);
-  padding-bottom: var(--space-3);
-}
-.hero-role {
-  font-size: clamp(1.25rem, 2vw, 1.5rem);
-  font-weight: 650;
-  line-height: 1.25;
-  letter-spacing: -0.03em;
-  color: var(--text-1);
-}
-.hero-pitch {
-  font-size: var(--fs-md);
-  line-height: 1.7;
-  color: var(--text-2);
+.hero-lead {
+  max-width: 54ch;
 }
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-3);
+  margin-top: var(--space-2);
 }
 .hero-links {
   display: flex;
   flex-wrap: wrap;
   gap: 0 var(--space-6);
 }
-.hero-links a {
+.hero-links a,
+.hero-links span {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   min-height: var(--tap);
   font-size: var(--fs-sm);
-  font-weight: 500;
   color: var(--text-3);
+}
+.hero-links a {
   transition: color 0.2s;
 }
 .hero-links a:hover {
   color: var(--text-1);
 }
 
-/* ── Bento ── */
-.bento {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  gap: var(--space-4);
-}
-.t-about    { grid-column: span 5; }
-.t-portrait { grid-column: span 3; grid-row: span 2; }
-.t-place    { grid-column: span 4; }
-.t-path     { grid-column: span 5; }
-.t-figures  { grid-column: span 4; }
-.t-stack    { grid-column: 1 / -1; }
-
-.tile {
-  display: grid;
-  align-content: start;
-  gap: var(--space-4);
-}
-
-.about-text {
-  font-size: var(--fs-md);
-  line-height: 1.7;
-  color: var(--text-1);
-}
-
-/* Portrait ou monogramme */
-.t-portrait {
-  padding: 0;
-  align-content: stretch;
-  min-height: 320px;
+/* Deux écrans de l'application phare, entièrement visibles */
+.hero-visual {
+  position: relative;
+  display: block;
+  aspect-ratio: 1 / 1.16;
+  border-radius: var(--r-xl);
+  border: 1px solid var(--line);
   background:
-    radial-gradient(90% 70% at 50% 0%, var(--accent-tint), transparent 70%),
-    radial-gradient(80% 60% at 50% 100%, var(--glow-sky), transparent 70%),
-    linear-gradient(170deg, var(--navy-700), var(--navy-900));
+    radial-gradient(70% 55% at 55% 40%, var(--accent-soft), transparent 70%),
+    var(--surface);
+  overflow: hidden;
 }
-.t-portrait img {
+.hero-screen {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+  width: 42%;
+  height: auto;
+  border-radius: 12% / 5.6%;
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-pop);
+  transition: transform 0.6s var(--ease);
 }
-.monogram {
+.hero-screen-1 {
+  z-index: 2;
+  left: 11%;
+  top: 12%;
+}
+.hero-screen-2 {
+  z-index: 1;
+  right: 8%;
+  top: 5%;
+}
+.hero-visual:hover .hero-screen-1 { transform: translateY(-6px); }
+.hero-visual:hover .hero-screen-2 { transform: translateY(4px); }
+.hero-chip {
   position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: clamp(6rem, 11vw, 9rem);
-  font-weight: 700;
-  letter-spacing: -0.07em;
-  color: var(--text-1);
-  background:
-    repeating-radial-gradient(circle at 50% 50%, transparent 0 46px, var(--border) 46px 47px);
-}
-.monogram em {
-  padding-right: 0.06em;
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.02em;
-  background: var(--grad-text);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-.portrait-caption {
-  position: absolute;
-  left: var(--space-4);
-  right: var(--space-4);
-  bottom: var(--space-4);
-  padding: 10px var(--space-4);
-  border-radius: var(--r-full);
-  border: 1px solid var(--border-strong);
-  background: var(--nav-bg-solid);
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  text-align: center;
-  color: var(--text-1);
-}
-
-/* Localisation */
-.place-city {
-  font-size: clamp(2rem, 3.4vw, 2.75rem);
-  font-weight: 650;
-  line-height: 1;
-  letter-spacing: -0.045em;
-  color: var(--text-1);
-}
-.place-meta {
-  margin-top: calc(-1 * var(--space-2));
-  font-size: var(--fs-sm);
-  color: var(--text-3);
-}
-.place-time {
+  z-index: 3;
+  left: 50%;
+  bottom: 3.5%;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: 10px;
+  padding: 7px 14px 7px 7px;
+  border-radius: var(--r-full);
+  border: 1px solid var(--line-strong);
+  background: rgba(12, 20, 38, 0.92);
+  font-size: var(--fs-xs);
+  color: var(--text-2);
+  white-space: nowrap;
+  width: max-content;
+  transform: translateX(-50%);
+  box-shadow: var(--shadow-pop);
+}
+.hero-chip img {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+.hero-chip strong {
+  margin-right: 6px;
+  font-weight: 600;
+  color: var(--text-1);
+}
+
+/* ── Repères ── */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-block: 1px solid var(--line);
+}
+.facts li {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-6) var(--space-5);
+}
+.facts li:first-child {
+  padding-left: 0;
+}
+.facts li + li {
+  border-left: 1px solid var(--line);
+}
+.facts .icon {
+  margin-top: 2px;
+  color: var(--accent);
+}
+.fact-title {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--text-1);
+  line-height: 1.4;
+}
+.fact-detail {
+  margin-top: 2px;
   font-size: var(--fs-sm);
+  color: var(--text-3);
+  line-height: 1.5;
+}
+
+/* ── Projets ── */
+.features {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.more-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-3);
+  height: 100%;
+  min-height: 240px;
+  padding: var(--space-7);
+  border-radius: var(--r-lg);
+  border: 1px dashed var(--line-strong);
+  transition: border-color 0.25s, background-color 0.25s;
+}
+.more-tile:hover {
+  border-color: var(--accent-line);
+  background: var(--fill-1);
+}
+.more-count {
+  font-size: 3rem;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--text-1);
+  font-variant-numeric: tabular-nums;
+}
+.more-text {
+  max-width: 26ch;
   color: var(--text-2);
 }
-.place-time time {
-  font-weight: 650;
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
+.more-tile .link-arrow {
+  margin-top: var(--space-2);
 }
-.place-time .icon {
-  color: var(--accent);
-}
-.langs {
-  display: grid;
-  gap: 2px;
-  padding-top: var(--space-3);
-  border-top: 1px solid var(--border);
-  font-size: var(--fs-sm);
-  color: var(--text-3);
-}
-.langs strong {
-  font-weight: 600;
-  color: var(--text-1);
-}
-.radar {
-  position: absolute;
-  z-index: -1;
-  right: -70px;
-  top: -70px;
-  width: 220px;
-  height: 220px;
-  border-radius: 50%;
-  background: repeating-radial-gradient(circle, transparent 0 26px, var(--accent-faint) 26px 27px);
-  -webkit-mask-image: radial-gradient(circle, #000 30%, transparent 70%);
-  mask-image: radial-gradient(circle, #000 30%, transparent 70%);
-}
-.radar::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 10px;
-  height: 10px;
-  margin: -5px 0 0 -5px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 0 6px var(--accent-soft), 0 0 24px var(--accent);
+.more-tile:hover .link-arrow .icon {
+  transform: translateX(3px);
 }
 
-/* Parcours */
-.path {
-  position: relative;
+/* ── Expérience ── */
+.xp {
+  border-top: 1px solid var(--line);
+}
+.xp-item {
   display: grid;
-  gap: var(--space-4);
-  padding-left: var(--space-5);
+  grid-template-columns: 200px minmax(0, 1fr) auto;
+  gap: var(--space-2) var(--space-8);
+  padding-block: var(--space-7);
+  border-bottom: 1px solid var(--line);
 }
-.path::before {
-  content: '';
-  position: absolute;
-  left: 4px;
-  top: 8px;
-  bottom: 8px;
-  width: 1px;
-  background: linear-gradient(180deg, var(--accent-border), var(--border));
+.xp-period {
+  padding-top: 3px;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--text-3);
+  font-variant-numeric: tabular-nums;
 }
-.path li {
-  position: relative;
+.xp-body {
   display: grid;
-  gap: 2px;
+  gap: var(--space-2);
 }
-.path li::before {
-  content: '';
-  position: absolute;
-  left: calc(-1 * var(--space-5) + 1px);
-  top: 6px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  border: 1.5px solid var(--accent);
+.xp-title {
+  font-size: var(--fs-lg);
+  letter-spacing: -0.02em;
+}
+.xp-org {
+  margin-top: -4px;
+  font-size: var(--fs-sm);
+  font-weight: 500;
+  color: var(--accent);
+}
+.xp-desc {
+  max-width: 70ch;
+  line-height: 1.7;
+}
+.xp-body .tags {
+  margin-top: var(--space-2);
+}
+.xp-link {
+  align-self: start;
+  min-height: 0;
+  padding-top: 3px;
+}
+
+/* ── Compétences ── */
+.skills {
+  border-radius: var(--r-lg);
+  border: 1px solid var(--line);
   background: var(--surface);
 }
-.path-when {
-  font-size: var(--fs-xs);
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  color: var(--text-3);
-  font-variant-numeric: tabular-nums;
+.skill-group {
+  display: grid;
+  grid-template-columns: 240px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3) var(--space-6);
+  padding: var(--space-5) var(--space-6);
 }
-.path-what {
+.skill-group + .skill-group {
+  border-top: 1px solid var(--line);
+}
+.skill-title {
   display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0 var(--space-2);
-  font-size: var(--fs-sm);
-  color: var(--text-3);
-}
-.path-what strong {
+  align-items: center;
+  gap: 10px;
   font-size: var(--fs-base);
-  font-weight: 600;
-  color: var(--text-1);
+  letter-spacing: -0.01em;
+}
+.skill-title .icon {
+  color: var(--accent);
 }
 
-/* Chiffres */
-.figures {
+/* ── À propos ── */
+.about {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-5) var(--space-4);
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-9) var(--space-10);
 }
-.figures div {
-  display: flex;
-  flex-direction: column-reverse;
-  justify-content: flex-end;
+.about-text {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+}
+.about-text .prose {
+  margin-top: var(--space-2);
+}
+.about-card {
+  overflow: hidden;
+}
+.about-photo {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-bottom: 1px solid var(--line);
+}
+.about-facts {
+  display: grid;
+}
+.about-facts > div {
+  display: grid;
   gap: var(--space-1);
+  padding: var(--space-5) var(--space-6);
 }
-.figures dd {
-  font-size: clamp(2rem, 3.2vw, 2.5rem);
-  font-weight: 700;
-  line-height: 1;
-  letter-spacing: -0.05em;
-  background: var(--grad-text);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  font-variant-numeric: tabular-nums;
+.about-facts > div + div {
+  border-top: 1px solid var(--line);
 }
-.figures dt {
-  display: grid;
-  font-size: var(--fs-sm);
+.about-facts dt {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: 2px;
+  font-size: var(--fs-xs);
   font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+.about-facts dt .icon {
+  color: var(--accent);
+}
+.about-facts dd {
+  font-weight: 550;
   color: var(--text-1);
 }
-.figures dt span {
-  font-size: var(--fs-xs);
+.about-facts dd span {
+  display: block;
+  font-size: var(--fs-sm);
   font-weight: 400;
   color: var(--text-3);
 }
 
-/* Stack */
-.stack {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: var(--space-6);
-}
-.stack-group {
-  display: grid;
-  align-content: start;
-  gap: var(--space-3);
-}
-.stack-title {
-  font-size: var(--fs-sm);
-  font-weight: 600;
-  color: var(--text-1);
-}
-
-/* ── Sections ── */
-.featured {
-  padding-top: 0;
-}
-
-@media (max-width: 1000px) {
-  .hero-grid {
+@media (max-width: 960px) {
+  .hero {
     grid-template-columns: minmax(0, 1fr);
-    align-items: start;
   }
-  .bento {
+  .hero-visual {
+    width: min(100%, 460px);
+    justify-self: center;
+  }
+  .facts {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-auto-flow: dense;
   }
-  .t-about,
-  .t-path,
-  .t-stack    { grid-column: 1 / -1; }
-  .t-portrait { grid-column: span 1; grid-row: span 2; }
-  .t-place,
-  .t-figures  { grid-column: span 1; }
-}
-@media (max-width: 640px) {
-  .bento {
+  .facts li:nth-child(odd) {
+    padding-left: 0;
+    border-left: none;
+  }
+  .facts li:nth-child(n + 3) {
+    border-top: 1px solid var(--line);
+  }
+  .about {
     grid-template-columns: minmax(0, 1fr);
   }
-  .t-portrait,
-  .t-place,
-  .t-figures {
-    grid-column: auto;
-    grid-row: auto;
+}
+@media (max-width: 760px) {
+  .xp-item {
+    grid-template-columns: minmax(0, 1fr);
   }
-  /* Sans photo, le monogramme décoratif disparaît sur mobile */
-  .t-portrait:not(.has-photo) {
-    display: none;
+  .xp-link {
+    justify-self: start;
+    min-height: var(--tap);
+    padding-top: 0;
   }
-  .t-portrait.has-photo {
-    min-height: 0;
-    aspect-ratio: 4 / 5;
+}
+@media (max-width: 620px) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .facts li {
+    padding-inline: 0;
+  }
+  .facts li + li {
+    border-left: none;
+    border-top: 1px solid var(--line);
+  }
+  .skill-group {
+    grid-template-columns: minmax(0, 1fr);
+    padding: var(--space-5);
   }
   .hero-actions .btn {
     flex: 1 1 auto;
