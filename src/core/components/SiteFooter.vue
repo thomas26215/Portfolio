@@ -1,75 +1,66 @@
 <template>
   <footer class="site-footer">
-    <!-- Grand appel à l'action, sur toutes les pages sauf Contact -->
-    <section v-if="route.name !== 'contact'" class="footer-cta container" aria-labelledby="footer-cta-title">
-      <p v-reveal class="eyebrow">Contact</p>
-      <h2 id="footer-cta-title" v-reveal="60" class="footer-cta-title">Travaillons <em>ensemble</em></h2>
-      <p v-reveal="120" class="lead">{{ profile.availability.summary || 'Un projet, une opportunité ou simplement une question : écrivez-moi.' }}</p>
-      <div v-reveal="180" class="footer-mail">
-        <a :href="`mailto:${profile.email}`" class="footer-mail-link">{{ profile.email }}</a>
-        <button
-          type="button"
-          class="icon-btn"
-          :aria-label="copied ? 'Email copié' : 'Copier l’email'"
-          :title="copied ? 'Email copié' : 'Copier l’email'"
-          @click="copy(profile.email)"
-        >
-          <Icon :name="copied ? 'check' : 'copy'" :size="17" />
-        </button>
+    <!-- Appel à l'action, sur toutes les pages sauf Contact -->
+    <section v-if="route.name !== 'contact'" class="container cta" aria-labelledby="cta-title">
+      <div class="cta-text">
+        <p class="label label-accent">Contact</p>
+        <h2 id="cta-title" class="title-2">Un projet, un poste à pourvoir&#8239;?</h2>
+        <p class="lead">{{ profile.availability.summary || 'Une opportunité, un projet ou une simple question : écrivez-moi.' }}</p>
       </div>
-      <div v-reveal="240" class="footer-cta-actions">
-        <RouterLink to="/contact" class="btn btn-primary btn-lg">
-          Écrire un message <Icon name="arrow-right" :size="18" />
-        </RouterLink>
-        <a v-if="profile.cv" :href="profile.cv" download class="btn btn-ghost btn-lg">
-          <Icon name="download" :size="18" /> Télécharger le CV
-        </a>
+
+      <div class="cta-actions">
+        <div class="mail-box">
+          <a :href="`mailto:${profile.email}`" class="mail-link">
+            <Icon name="mail" :size="18" /><span>{{ profile.email }}</span>
+          </a>
+          <button
+            type="button"
+            class="icon-btn"
+            :aria-label="copied ? 'Adresse copiée' : 'Copier l’adresse e-mail'"
+            :title="copied ? 'Adresse copiée' : 'Copier l’adresse e-mail'"
+            @click="copy(profile.email)"
+          >
+            <Icon :name="copied ? 'check' : 'copy'" :size="16" />
+          </button>
+        </div>
+        <div class="cta-buttons">
+          <RouterLink to="/contact" class="btn btn-primary btn-lg">
+            Écrire un message <Icon name="arrow-right" :size="18" />
+          </RouterLink>
+          <a v-if="profile.cv" :href="profile.cv" download class="btn btn-secondary btn-lg">
+            <Icon name="download" :size="18" /> CV
+          </a>
+        </div>
       </div>
     </section>
 
-    <div class="container footer-top">
+    <div class="container footer-main">
       <div class="footer-brand">
         <RouterLink to="/" class="brand" :aria-label="`${profile.name}, accueil`">
           <BrandMark />
           <span>{{ profile.name }}</span>
         </RouterLink>
-        <p class="footer-tagline">{{ profile.title }}<br />{{ profile.location }}</p>
+        <p>{{ profile.title }} · {{ profile.location }}</p>
       </div>
 
-      <nav class="footer-col" aria-label="Plan du site">
-        <p class="mini-title">Navigation</p>
-        <ul>
-          <li v-for="link in navLinks" :key="link.to">
-            <RouterLink :to="link.to">{{ link.label }}</RouterLink>
-          </li>
-          <li><RouterLink to="/contact">Contact</RouterLink></li>
-        </ul>
+      <nav class="footer-nav" aria-label="Plan du site">
+        <RouterLink to="/">Accueil</RouterLink>
+        <RouterLink v-for="link in navLinks" :key="link.to" :to="link.to">{{ link.label }}</RouterLink>
       </nav>
 
-      <div class="footer-col">
-        <p class="mini-title">Me retrouver</p>
-        <ul>
-          <li>
-            <a :href="profile.linkedin" target="_blank" rel="noopener noreferrer"><Icon name="linkedin" :size="16" />LinkedIn</a>
-          </li>
-          <li>
-            <a :href="profile.github" target="_blank" rel="noopener noreferrer"><Icon name="github" :size="16" />GitHub</a>
-          </li>
-          <li>
-            <a :href="profile.website" target="_blank" rel="noopener noreferrer"><Icon name="globe" :size="16" />{{ websiteHost }}</a>
-          </li>
-        </ul>
-      </div>
+      <ul class="footer-social" aria-label="Réseaux">
+        <li><a :href="profile.github" target="_blank" rel="noopener noreferrer"><Icon name="github" :size="16" />GitHub</a></li>
+        <li><a :href="profile.linkedin" target="_blank" rel="noopener noreferrer"><Icon name="linkedin" :size="16" />LinkedIn</a></li>
+        <li><a :href="`mailto:${profile.email}`"><Icon name="mail" :size="16" />E-mail</a></li>
+      </ul>
     </div>
 
     <div class="container footer-bottom">
-      <p>© {{ year }} {{ profile.name }}</p>
-      <a href="#main" class="to-top" @click.prevent="toTop">
-        Haut de page <Icon name="arrow-up" :size="14" />
-      </a>
+      <p>© {{ year }} {{ profile.name }} · Conçu et développé avec Vue.js</p>
+      <a href="#main" class="to-top" @click.prevent="toTop">Haut de page <Icon name="arrow-up" :size="14" /></a>
     </div>
 
-    <p class="sr-only" aria-live="polite">{{ copied ? 'Adresse email copiée dans le presse-papiers' : '' }}</p>
+    <p class="sr-only" aria-live="polite">{{ copied ? 'Adresse e-mail copiée dans le presse-papiers' : '' }}</p>
   </footer>
 </template>
 
@@ -82,7 +73,6 @@ import { profile, navLinks } from '@/data'
 
 const route = useRoute()
 const year = new Date().getFullYear()
-const websiteHost = new URL(profile.website).hostname
 const { copied, copy } = useCopy()
 
 function toTop() {
@@ -94,144 +84,141 @@ function toTop() {
 
 <style scoped>
 .site-footer {
-  position: relative;
-  overflow: hidden;
-  border-top: 1px solid var(--border);
-  background:
-    radial-gradient(60% 50% at 50% 0%, var(--accent-faint), transparent 70%),
-    var(--navy-975);
-}
-.site-footer::before {
-  content: '';
-  position: absolute;
-  inset: 0 0 auto 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, var(--accent-border), transparent);
+  border-top: 1px solid var(--line);
+  background: var(--bg-deep);
 }
 
 /* Appel à l'action */
-.footer-cta {
+.cta {
   display: grid;
-  justify-items: center;
-  gap: var(--space-6);
-  padding-block: clamp(var(--space-10), 11vw, 140px) clamp(var(--space-9), 8vw, 96px);
-  text-align: center;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--space-8) var(--space-10);
+  position: relative;
+  padding-block: clamp(var(--space-10), 9vw, 112px);
 }
-.footer-cta-title {
-  font-size: clamp(3rem, 10vw, 8rem);
-  font-weight: 700;
-  line-height: 0.9;
-  letter-spacing: -0.06em;
+.cta::after {
+  content: '';
+  position: absolute;
+  left: var(--gutter);
+  right: var(--gutter);
+  bottom: 0;
+  height: 1px;
+  background: var(--line);
 }
-.footer-cta-title em {
-  padding-right: 0.06em;
-  font-family: var(--font-serif);
-  font-size: 1.06em;
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.025em;
-  background: var(--grad-text);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
+.cta-text {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
 }
-.footer-mail {
+.cta-actions {
+  display: grid;
+  gap: var(--space-4);
+}
+.mail-box {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px 6px 6px var(--space-4);
+  border-radius: var(--r-md);
+  border: 1px solid var(--line-strong);
+  background: var(--surface);
+}
+.mail-link {
+  display: flex;
   align-items: center;
   gap: var(--space-3);
-  max-width: 100%;
-}
-.footer-mail-link {
-  display: inline-flex;
-  align-items: center;
+  flex: 1;
   min-width: 0;
   min-height: var(--tap);
-  overflow-wrap: anywhere;
-  font-size: clamp(1.25rem, 3.6vw, 2.25rem);
+  font-size: var(--fs-md);
   font-weight: 600;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.01em;
   color: var(--text-1);
-  background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 2px no-repeat;
-  transition: background-size 0.4s var(--ease-out), color 0.2s;
+  transition: color 0.2s;
 }
-.footer-mail-link:hover {
+.mail-link span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mail-link .icon {
   color: var(--accent);
-  background-size: 100% 2px;
 }
-.footer-cta-actions {
+.mail-link:hover {
+  color: var(--accent);
+}
+.cta-buttons {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   gap: var(--space-3);
+}
+.cta-buttons .btn-primary {
+  flex: 1 1 auto;
 }
 
 /* Pied de page */
-.footer-top {
-  position: relative;
+.footer-main {
   display: grid;
-  grid-template-columns: 1.5fr 1fr 1fr;
-  gap: var(--space-8);
-  padding-block: var(--space-9) var(--space-8);
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: start;
+  gap: var(--space-7) var(--space-10);
+  padding-block: var(--space-9) var(--space-7);
 }
-/* Filet de séparation sous le grand appel à l'action (absent sur la page Contact) */
-.footer-cta + .footer-top::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: var(--gutter);
-  right: var(--gutter);
-  height: 1px;
-  background: var(--border);
-}
-.footer-tagline {
-  margin-top: var(--space-3);
-  max-width: 36ch;
-  font-size: var(--fs-sm);
-  line-height: 1.7;
-  color: var(--text-3);
-}
-.mini-title {
-  margin-bottom: var(--space-2);
-}
-.footer-col a {
+.brand {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   min-height: var(--tap);
+  color: var(--text-1);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.footer-brand p {
+  font-size: var(--fs-sm);
+  color: var(--text-3);
+}
+.footer-nav,
+.footer-social {
+  display: grid;
+  gap: 2px;
+}
+.footer-nav a,
+.footer-social a {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
   font-size: var(--fs-sm);
   color: var(--text-2);
   transition: color 0.2s;
 }
-.footer-col a .icon {
+.footer-social .icon {
   color: var(--text-3);
   transition: color 0.2s;
 }
-.footer-col a:hover,
-.footer-col a:hover .icon {
-  color: var(--accent);
+.footer-nav a:hover,
+.footer-social a:hover,
+.footer-social a:hover .icon {
+  color: var(--text-1);
 }
 
 .footer-bottom {
-  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-4);
-  padding-block: var(--space-3) var(--space-5);
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  padding-block: var(--space-4) var(--space-6);
   font-size: var(--fs-xs);
   color: var(--text-3);
 }
-/* Filet aligné sur le contenu (et non sur la marge du conteneur) */
 .footer-bottom::before {
   content: '';
-  position: absolute;
-  top: 0;
-  left: var(--gutter);
-  right: var(--gutter);
+  flex-basis: 100%;
   height: 1px;
-  background: var(--border);
+  margin-bottom: var(--space-2);
+  background: var(--line);
 }
 .to-top {
   display: inline-flex;
@@ -244,18 +231,16 @@ function toTop() {
   color: var(--text-1);
 }
 
-@media (max-width: 760px) {
-  .footer-top {
-    grid-template-columns: 1fr 1fr;
-    gap: var(--space-7) var(--space-6);
+@media (max-width: 860px) {
+  .cta {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  .footer-main {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .footer-brand {
     grid-column: 1 / -1;
-  }
-}
-@media (max-width: 400px) {
-  .footer-top {
-    grid-template-columns: minmax(0, 1fr);
   }
 }
 </style>

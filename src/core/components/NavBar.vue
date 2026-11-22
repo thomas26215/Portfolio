@@ -1,64 +1,75 @@
 <template>
-  <header class="site-header" :class="{ scrolled, open }" @focusout="onFocusout">
+  <header class="site-header" :class="{ scrolled: scrolled || open, open }" @focusout="onFocusout">
     <a class="skip-link" href="#main">Aller au contenu</a>
 
-    <div class="island">
-      <div class="bar">
-        <RouterLink to="/" class="brand" :aria-label="`${profile.name}, accueil`">
-          <BrandMark />
-          <span class="brand-name">{{ profile.name }}</span>
-        </RouterLink>
+    <div class="container bar">
+      <RouterLink to="/" class="brand" :aria-label="`${profile.name}, accueil`">
+        <BrandMark />
+        <span class="brand-name">{{ profile.name }}</span>
+      </RouterLink>
 
-        <nav ref="desktopNav" class="nav-desktop" aria-label="Navigation principale">
-          <span class="pill" :class="{ visible: pill.visible, animated: pill.animated }" :style="pillStyle" aria-hidden="true"></span>
+      <nav class="nav-desktop" aria-label="Navigation principale">
+        <RouterLink
+          v-for="link in navLinks"
+          :key="link.to"
+          :to="link.to"
+          class="nav-link"
+          :class="{ active: isActive(link.to) }"
+          :aria-current="isActive(link.to) ? 'page' : undefined"
+        >{{ link.label }}</RouterLink>
+      </nav>
+
+      <div class="bar-actions">
+        <a :href="profile.github" target="_blank" rel="noopener noreferrer" class="social" aria-label="GitHub (nouvel onglet)">
+          <Icon name="github" :size="18" />
+        </a>
+        <a :href="profile.linkedin" target="_blank" rel="noopener noreferrer" class="social" aria-label="LinkedIn (nouvel onglet)">
+          <Icon name="linkedin" :size="18" />
+        </a>
+        <a v-if="profile.cv" :href="profile.cv" download class="btn btn-secondary bar-cv">
+          <Icon name="download" :size="16" /> CV
+        </a>
+        <button
+          ref="burger"
+          type="button"
+          class="burger"
+          aria-controls="mobile-nav"
+          :aria-expanded="open"
+          :aria-label="open ? 'Fermer le menu' : 'Ouvrir le menu'"
+          @click="open = !open"
+        >
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+
+    <div id="mobile-nav" class="mobile-panel" :inert="!open">
+      <div class="mobile-panel-inner">
+        <nav class="container mobile-nav" aria-label="Navigation mobile">
           <RouterLink
-            v-for="link in navLinks"
+            v-for="link in mobileLinks"
             :key="link.to"
             :to="link.to"
-            class="nav-link"
+            class="mobile-link"
             :class="{ active: isActive(link.to) }"
             :aria-current="isActive(link.to) ? 'page' : undefined"
-          >{{ link.label }}</RouterLink>
-        </nav>
-
-        <div class="bar-actions">
-          <RouterLink to="/contact" class="btn btn-primary bar-cta">
-            <span class="cta-long">Me contacter</span><span class="cta-short">Contact</span>
-          </RouterLink>
-          <button
-            ref="burger"
-            type="button"
-            class="burger"
-            aria-controls="mobile-nav"
-            :aria-expanded="open"
-            :aria-label="open ? 'Fermer le menu' : 'Ouvrir le menu'"
-            @click="open = !open"
           >
-            <span></span><span></span>
-          </button>
-        </div>
+            {{ link.label }}
+            <Icon name="chevron-right" :size="18" />
+          </RouterLink>
+          <div class="mobile-social">
+            <a :href="profile.github" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+              <Icon name="github" :size="16" /> GitHub
+            </a>
+            <a :href="profile.linkedin" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+              <Icon name="linkedin" :size="16" /> LinkedIn
+            </a>
+            <a v-if="profile.cv" :href="profile.cv" download class="btn btn-secondary">
+              <Icon name="download" :size="16" /> CV
+            </a>
+          </div>
+        </nav>
       </div>
-
-      <div id="mobile-nav" class="mobile-panel" :inert="!open">
-        <div class="mobile-panel-inner">
-          <nav class="mobile-nav" aria-label="Navigation mobile">
-            <RouterLink
-              v-for="link in navLinks"
-              :key="link.to"
-              :to="link.to"
-              class="mobile-link"
-              :class="{ active: isActive(link.to) }"
-              :aria-current="isActive(link.to) ? 'page' : undefined"
-            >
-              {{ link.label }}
-              <Icon name="arrow-right" :size="16" />
-            </RouterLink>
-          </nav>
-          <RouterLink to="/contact" class="btn btn-primary mobile-cta">Me contacter</RouterLink>
-        </div>
-      </div>
-
-      <div class="progress" aria-hidden="true" :style="{ transform: `scaleX(${progress})` }"></div>
     </div>
   </header>
 
@@ -67,46 +78,30 @@
 </template>
 
 <script setup>
-import { ref, reactive, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
+import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import Icon from './Icon.vue'
 import BrandMark from './BrandMark.vue'
 import { profile, navLinks } from '@/data'
 
 const route = useRoute()
-const desktopNav = ref(null)
 const burger = ref(null)
 const open = ref(false)
 const scrolled = ref(false)
-const progress = ref(0)
 
+const mobileLinks = [{ to: '/', label: 'Accueil' }, ...navLinks]
 const isActive = to => (to === '/' ? route.path === '/' : route.path === to || route.path.startsWith(`${to}/`))
 
-// ── Pastille du lien actif : position mesurée, recalculée au redimensionnement ──
-const pill = reactive({ x: 0, width: 0, visible: false, animated: false })
-const pillStyle = computed(() => ({ transform: `translateX(${pill.x}px)`, width: `${pill.width}px` }))
-function placePill() {
-  const active = desktopNav.value?.querySelector('.nav-link.active')
-  pill.visible = !!active && active.offsetWidth > 0
-  if (!pill.visible) return
-  pill.x = active.offsetLeft
-  pill.width = active.offsetWidth
-}
-
-// ── Défilement : état « scrollé » + barre de progression ──
 let frame = 0
-function update() {
+const update = () => {
   frame = 0
-  const y = window.scrollY
-  const max = document.documentElement.scrollHeight - window.innerHeight
-  scrolled.value = y > 8
-  progress.value = max > 0 ? Math.min(1, y / max) : 0
+  scrolled.value = window.scrollY > 8
 }
 const onScroll = () => {
   if (!frame) frame = requestAnimationFrame(update)
 }
 
-// ── Menu mobile : Échap, perte de focus, changement de route, passage en desktop ──
+// Menu mobile : Échap, perte de focus, changement de route, passage en desktop
 function onKeydown(e) {
   if (e.key === 'Escape' && open.value) {
     open.value = false
@@ -116,42 +111,27 @@ function onKeydown(e) {
 function onFocusout(e) {
   if (open.value && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) open.value = false
 }
-const desktop = window.matchMedia('(min-width: 768px)')
+const desktop = window.matchMedia('(min-width: 820px)')
 const onBreakpoint = e => {
   if (e.matches) open.value = false
 }
 
-// Blocage du défilement de la page tant que le menu est ouvert
+// Défilement de la page bloqué tant que le menu est ouvert
 watch(open, isOpen => {
   document.documentElement.style.overflow = isOpen ? 'hidden' : ''
 })
-
-watch(() => route.path, async () => {
+watch(() => route.fullPath, () => {
   open.value = false
-  await nextTick()
-  placePill()
-  onScroll()
 })
 
-let resizeObserver
 onMounted(() => {
   update()
-  placePill()
-  // Pas de glissement au premier affichage : la transition n'est activée qu'ensuite
-  requestAnimationFrame(() => (pill.animated = true))
-  resizeObserver = new ResizeObserver(placePill)
-  resizeObserver.observe(desktopNav.value)
-  document.fonts?.ready.then(placePill)
   window.addEventListener('scroll', onScroll, { passive: true })
-  window.addEventListener('resize', onScroll, { passive: true })
   document.addEventListener('keydown', onKeydown)
   desktop.addEventListener('change', onBreakpoint)
 })
-
 onBeforeUnmount(() => {
-  resizeObserver?.disconnect()
   window.removeEventListener('scroll', onScroll)
-  window.removeEventListener('resize', onScroll)
   document.removeEventListener('keydown', onKeydown)
   desktop.removeEventListener('change', onBreakpoint)
   cancelAnimationFrame(frame)
@@ -164,73 +144,53 @@ onBeforeUnmount(() => {
   position: fixed;
   inset: 0 0 auto 0;
   z-index: 100;
-  padding: 10px clamp(10px, 3vw, var(--space-6)) 0;
-  pointer-events: none;
+  border-bottom: 1px solid transparent;
+  transition: background-color 0.25s, border-color 0.25s;
 }
-
-.island {
-  position: relative;
-  max-width: calc(var(--container) + var(--space-7));
-  margin: 0 auto;
-  border-radius: var(--r-lg);
-  border: 1px solid var(--border);
+.site-header.scrolled {
   background: var(--nav-bg);
-  -webkit-backdrop-filter: blur(18px) saturate(150%);
-  backdrop-filter: blur(18px) saturate(150%);
-  overflow: hidden;
-  pointer-events: auto;
-  transition: background-color 0.3s, border-color 0.3s, box-shadow 0.3s;
-}
-.scrolled .island,
-.open .island {
-  background: var(--nav-bg-solid);
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-header);
+  border-bottom-color: var(--line);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
 }
 
 .bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
-  height: 64px;
-  padding: 0 10px 0 var(--space-3);
+  gap: var(--space-4);
+  height: var(--nav-h);
 }
 
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: var(--tap);
+  color: var(--text-1);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.brand :deep(.brand-mark) {
+  width: 30px;
+  height: 30px;
+}
 .brand-name {
   font-size: 0.9375rem;
 }
 
-/* Liens desktop + pastille glissante */
 .nav-desktop {
-  position: relative;
   display: none;
   align-items: center;
   gap: var(--space-1);
-}
-.pill {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  border-radius: var(--r-full);
-  background: var(--fill-3);
-  box-shadow: inset 0 0 0 1px var(--border);
-  opacity: 0;
-}
-.pill.animated {
-  transition: transform 0.35s var(--ease-out), width 0.35s var(--ease-out), opacity 0.2s;
-}
-.pill.visible {
-  opacity: 1;
+  margin-left: auto;
 }
 .nav-link {
   position: relative;
   display: inline-flex;
   align-items: center;
   min-height: var(--tap);
-  padding: 0 var(--space-4);
-  border-radius: var(--r-full);
+  padding: 0 14px;
   font-size: var(--fs-sm);
   font-weight: 500;
   color: var(--text-2);
@@ -243,25 +203,37 @@ onBeforeUnmount(() => {
 .nav-link.active::after {
   content: '';
   position: absolute;
-  left: 50%;
-  bottom: 7px;
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
+  left: 14px;
+  right: 14px;
+  bottom: 6px;
+  height: 2px;
+  border-radius: 2px;
   background: var(--accent);
-  transform: translateX(-50%);
 }
 
 .bar-actions {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-1);
 }
-.bar-cta {
-  padding: 0 var(--space-4);
-}
-.cta-short {
+.social {
   display: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: var(--r-sm);
+  color: var(--text-3);
+  transition: color 0.2s, background-color 0.2s;
+}
+.social:hover {
+  color: var(--text-1);
+  background: var(--fill-2);
+}
+.bar-cv {
+  display: none;
+  min-height: 38px;
+  margin-left: var(--space-2);
+  padding: 0 14px;
 }
 
 /* Burger */
@@ -271,11 +243,8 @@ onBeforeUnmount(() => {
   gap: 6px;
   width: var(--tap);
   height: var(--tap);
-  border-radius: var(--r-md);
-  transition: background-color 0.2s;
-}
-.burger:hover {
-  background: var(--fill-3);
+  margin-right: -10px;
+  border-radius: var(--r-sm);
 }
 .burger span {
   display: block;
@@ -283,22 +252,22 @@ onBeforeUnmount(() => {
   height: 1.5px;
   border-radius: 2px;
   background: var(--text-1);
-  transition: transform 0.3s var(--ease-out);
+  transition: transform 0.3s var(--ease);
 }
 .open .burger span:first-child { transform: translateY(3.75px) rotate(45deg); }
 .open .burger span:last-child  { transform: translateY(-3.75px) rotate(-45deg); }
 
-/* Menu mobile (déroulant dans l'îlot) */
+/* Menu mobile */
 .mobile-panel {
   display: grid;
   grid-template-rows: 0fr;
   visibility: hidden;
-  transition: grid-template-rows 0.35s var(--ease-out), visibility 0s 0.35s;
+  transition: grid-template-rows 0.3s var(--ease), visibility 0s 0.3s;
 }
 .open .mobile-panel {
   grid-template-rows: 1fr;
   visibility: visible;
-  transition: grid-template-rows 0.35s var(--ease-out), visibility 0s;
+  transition: grid-template-rows 0.3s var(--ease), visibility 0s;
 }
 .mobile-panel-inner {
   min-height: 0;
@@ -306,54 +275,34 @@ onBeforeUnmount(() => {
 }
 .mobile-nav {
   display: grid;
-  gap: 2px;
-  margin: 0 10px;
-  padding: var(--space-2) 0;
-  border-top: 1px solid var(--border);
+  padding-bottom: var(--space-5);
 }
 .mobile-link {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 52px;
-  padding: 0 var(--space-3);
-  border-radius: var(--r-md);
+  min-height: 56px;
+  border-top: 1px solid var(--line);
+  font-size: var(--fs-lg);
   font-weight: 500;
+  letter-spacing: -0.015em;
   color: var(--text-2);
-  transition: background-color 0.2s, color 0.2s;
 }
 .mobile-link .icon {
   color: var(--text-3);
 }
-.mobile-link:hover,
 .mobile-link.active {
-  background: var(--fill-3);
   color: var(--text-1);
 }
 .mobile-link.active .icon {
   color: var(--accent);
 }
-/* Seulement quand le bouton de la barre est masqué (très petits écrans) */
-.mobile-cta {
-  display: none;
-  width: calc(100% - 20px);
-  margin: var(--space-1) 10px var(--space-3);
-}
-
-/* Progression de lecture */
-.progress {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  height: 2px;
-  transform-origin: 0 50%;
-  background: var(--accent);
-  opacity: 0;
-  transition: opacity 0.3s;
-}
-.scrolled .progress {
-  opacity: 0.6;
+.mobile-social {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--line);
 }
 
 .scrim {
@@ -371,17 +320,10 @@ onBeforeUnmount(() => {
   transition: opacity 0.3s, visibility 0s;
 }
 
-@media (min-width: 768px) {
+@media (min-width: 820px) {
   .nav-desktop { display: flex; }
+  .social { display: grid; }
+  .bar-cv { display: inline-flex; }
   .burger, .mobile-panel, .scrim { display: none; }
-  .bar { padding: 0 10px 0 var(--space-4); }
-}
-@media (max-width: 419px) {
-  .cta-long  { display: none; }
-  .cta-short { display: inline; }
-}
-@media (max-width: 374px) {
-  .bar-cta    { display: none; }
-  .mobile-cta { display: flex; }
 }
 </style>
