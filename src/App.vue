@@ -1,5 +1,4 @@
 <template>
-  <div class="bg-decor" aria-hidden="true"></div>
   <NavBar />
   <main id="main" ref="mainRef" tabindex="-1">
     <RouterView v-slot="{ Component, route: current }">

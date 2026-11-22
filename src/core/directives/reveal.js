@@ -2,7 +2,7 @@
 // Usage : <div v-reveal> ou <div v-reveal="120"> (délai en ms, pour décaler une série).
 // Sans IntersectionObserver ou avec « réduire les animations », l'élément reste simplement visible.
 
-const DURATION = 800
+const DURATION = 600
 
 let observer = null
 
