@@ -1,443 +1,752 @@
-// ═══════════════════════════════════════════
-//  PORTFOLIO DATA — à personnaliser
-// ═══════════════════════════════════════════
+// ═══════════════════════════════════════════════════════════════════════════════
+//  CONTENU DU PORTFOLIO — seule source de vérité du site
+//  Un champ vide ('' ou []) masque le bloc correspondant.
+// ═══════════════════════════════════════════════════════════════════════════════
 
 export const profile = {
   name:     'Thomas Venouil',
-  // Phrase de positionnement : hero, titre d'onglet, pied de page
   title:    'Développeur Flutter & Vue.js',
-  pitch:    'Je conçois des applications mobiles et web de bout en bout, comme LiftConnect, mon SaaS de musculation en production sur Android et iOS.',
-  bio:      "Passionné par le développement mobile et web, je conçois des applications complètes de bout en bout, du backend Firebase jusqu'à l'interface Flutter ou Vue.js.",
-  location:       'Grenoble, France',
-  locationDetail: 'Ouvert au remote',
-  timezone:       'Europe/Paris',   // heure locale affichée sur l'accueil
+  headline: 'Je conçois et publie des applications mobiles et web, de l’idée jusqu’aux stores.',
+  pitch:    'Flutter, Vue.js et Firebase au quotidien. LiftConnect, mon application de musculation, est disponible sur l’App Store et Google Play : je l’ai conçue, développée et publiée seul.',
+  bio: [
+    'Je développe des applications depuis le lycée, où j’ai écrit la première version de LiftConnect en Java. Trois ans de BUT Informatique à l’IUT2 Grenoble et deux stages, chez A.Raymond puis APIX Analytics, m’ont appris à travailler en équipe sur du code existant, avec des tests et de l’intégration continue.',
+    'À côté, je mène mes propres projets de bout en bout : conception, interface, backend, tests et publication. Mobile avec Flutter, web avec Vue.js, jeux avec Godot : j’aime livrer des produits soignés, que des gens utilisent vraiment.',
+  ],
+  location: 'Grenoble, France',
+  remote:   'Ouvert au télétravail',
   email:    't.venouil26@gmail.com',
   github:   'https://github.com/thomas26215',
   linkedin: 'https://linkedin.com/in/thomas-venouil',
   website:  'https://liftconnect.eu',
 
-  // ─── À compléter — un champ vide masque le bloc correspondant ───────────────
-  // Les fichiers vont dans public/ ; le chemin s'écrit depuis la racine du site.
-  cv:    '',  // ex. '/cv-thomas-venouil.pdf'        → boutons « Télécharger le CV »
-  photo: '',  // ex. '/images/thomas-venouil.jpg'    → hero (portrait 4:5, ~800×1000 px)
+  // ─── À compléter ─────────────────────────────────────────────────────────────
+  // Les fichiers vont dans public/ ; le chemin s’écrit depuis la racine du site.
+  cv:    '',  // ex. '/cv-thomas-venouil.pdf'      → boutons « CV » (accueil, contact, pied de page)
+  photo: '',  // ex. '/images/thomas-venouil.jpg'  → portrait de la section « À propos » (carré, ~600 px)
 
-  // Situation actuelle → badge du hero, carte de la page Contact.
-  // ex. { label: 'En poste chez …', detail: 'Grenoble · depuis …' }
+  // Situation actuelle → pastille de l’accueil et carte de la page Contact.
+  // ex. { label: 'Disponible', detail: 'CDI développeur mobile · dès janvier 2027' }
   status: { label: '', detail: '' },
 
-  // Ce que je cherche + disponibilité → bandeau final de l'accueil, page Contact.
-  // ex. summary: 'Je recherche un CDI de développeur Flutter à partir de …',
-  //     items: [{ label: 'CDI', detail: 'Disponible à partir de …', state: 'open' }]  (state : 'open' ou 'soon')
+  // Ce que je recherche → bandeau de contact et page Contact.
+  // ex. summary: 'Je recherche un CDI de développeur Flutter ou Vue.js, à Grenoble ou en télétravail.'
+  //     items: [{ label: 'CDI', detail: 'Dès janvier 2027', state: 'open' }]   (state : 'open' ou 'soon')
   availability: { summary: '', items: [] },
   // ─────────────────────────────────────────────────────────────────────────────
 
   education: { label: 'BUT Informatique', school: 'IUT2 Grenoble', period: '2023 – 2026' },
   languages: [
-    { label: 'Français', level: 'natif' },
+    { label: 'Français', level: 'langue maternelle' },
     { label: 'Anglais',  level: 'professionnel (B2)' },
   ],
-  // Icônes disponibles : src/core/icons.js
-  interests: [
-    { icon: 'dumbbell',   label: 'Musculation' },
-    { icon: 'gamepad',    label: 'Minecraft · Brawl Stars' },
-    { icon: 'music',      label: 'Techno' },
-    { icon: 'smartphone', label: 'Dev mobile' },
-  ],
+  interests: ['Musculation', 'Jeux vidéo', 'Musique techno'],
 
-  skillCategories: [
-    { label: 'Langages',                skills: ['Java', 'Python', 'C / C++', 'C#', 'Dart', 'LaTeX'] },
-    { label: 'Mobile & Frontend',       skills: ['Flutter', 'Vue.js', 'HTML5 / CSS3', 'JavaScript', 'Angular'] },
-    { label: 'Backend & API',           skills: ['Django', 'FastAPI', 'Symfony', 'Node.js', 'PHP', 'REST API'] },
-    { label: 'Bases de données',        skills: ['PostgreSQL', 'Firebase / Firestore', 'SQL', 'NoSQL'] },
-    { label: 'Outils & Environnements', skills: ['Git', 'GitLab CI', 'Docker', 'Android Studio', 'IntelliJ', 'VS Code', 'NeoVim', 'Linux'] },
-  ],
-  stats: [
-    { label: 'Projets perso',       value: '6+',  sub: 'dont 1 en production' },
-    { label: 'Projets académiques', value: '20+', sub: 'sur 6 semestres' },
-    { label: 'Technologies',        value: '12+', sub: 'langages & frameworks' },
-    { label: "Années d'expérience", value: '3+',  sub: 'depuis le lycée' },
+  skills: [
+    { label: 'Mobile',              icon: 'smartphone', items: ['Flutter', 'Dart', 'Firebase', 'Riverpod', 'Provider', 'Android (Java)'] },
+    { label: 'Web',                 icon: 'globe',      items: ['Vue.js', 'JavaScript', 'TypeScript', 'Angular', 'Pinia', 'HTML / CSS'] },
+    { label: 'Backend & données',   icon: 'database',   items: ['Node.js / Express', 'Python (Django, FastAPI)', 'PHP / Symfony', 'Cloud Functions', 'PostgreSQL', 'SQLite', 'Firestore', 'Neo4j'] },
+    { label: 'Outils & qualité',    icon: 'terminal',   items: ['Git', 'GitHub Actions', 'GitLab CI', 'Docker', 'SonarQube', 'Tests automatisés', 'Figma', 'Linux'] },
+    { label: 'Autres langages',     icon: 'braces',     items: ['Java', 'C / C++', 'C#', 'GDScript (Godot)', 'Unity', 'LaTeX'] },
   ],
 }
 
-// Compétences acquises au fil du parcours (page Parcours)
-export const skillTimeline = [
-  { label: 'Lycée', skills: ['Java', 'Flutter (début)'] },
-  { label: 'S1–S2', skills: ['Python', 'SQL', 'HTML/CSS', 'Java OOP'] },
-  { label: 'S3–S4', skills: ['Firebase', 'Flutter avancé', 'Réseaux', 'Agile'] },
-  { label: 'S5–S6', skills: ['Vue.js', 'GitLab CI', 'ANTLR4', 'Riverpod 3'] },
-  { label: 'Stage', skills: ['Vue.js prod', 'Python backend', 'Modbus', 'Figma'] },
+// ─── PARCOURS ─────────────────────────────────────────────────────────────────
+
+export const experiences = [
+  {
+    id: 'apix',
+    title: 'Développeur web — stage',
+    org: 'APIX Analytics',
+    place: 'Grenoble',
+    period: 'Mars – Juin 2026',
+    desc: 'Outil web de configuration et de pilotage des analyseurs de gaz de l’entreprise : éditeur de registres Modbus en Vue.js, backend Python (Django, FastAPI), déploiement par GitLab CI et Docker.',
+    tech: ['Vue.js', 'Python', 'Django', 'FastAPI', 'Modbus', 'Docker', 'GitLab CI'],
+    project: 'apix-modbus',
+  },
+  {
+    id: 'araymond',
+    title: 'Automatisation de tests — stage',
+    org: 'A.Raymond',
+    place: 'Grenoble',
+    period: 'Avril – Juillet 2025',
+    desc: 'Rédaction et automatisation de tests de non-régression avec TestComplete (SmartBear) sur les logiciels Raypro, exploration de la reconnaissance de texte (OCR) et restructuration complète de la base de tests.',
+    tech: ['TestComplete', 'OCR', 'Tests de non-régression'],
+    project: 'araymond-tests',
+  },
 ]
 
-// ─── PARCOURS ─────────────────────────────────────────────────────────────────
-// current: true → badge « En cours » (à retirer une fois la période terminée)
-
-export const parcours = [
+export const education = [
   {
-    id: 'stage-apix', type: 'stage', icon: 'briefcase',
-    title: 'Stage — APIX Analytics',
-    org: 'APIX Analytics · Grenoble',
-    period: 'Mars – Juin 2026',
-    tags: ['vue', 'python', 'stage'],
-    desc: "Développement d'un outil Web pour configurer et contrôler des analyseurs de gaz. Backend Python (Django, FastAPI), frontend Vue.js, déploiement GitLab CI + Docker. Navigation à deux niveaux, détection dynamique de colonnes Modbus.",
-  },
-  {
-    id: 's6', type: 'acad', icon: 'graduation',
-    title: 'BUT Informatique — S6',
+    id: 'but',
+    title: 'BUT Informatique',
     org: 'IUT2 Grenoble',
-    period: 'Janv. – Juin 2026',
-    tags: ['acad'],
-    desc: "SAÉ avancées : CI/CD GitLab + SonarQube, analyse syntaxique ANTLR4 en Java, application Flutter + SQLite de gestion de projet académique.",
-    sem: 'S6',
+    period: '2023 – 2026',
+    desc: 'Trois ans de formation au développement logiciel : algorithmique, programmation objet, bases de données, web, mobile, réseaux, qualité et gestion de projet, ponctués de SAÉ (projets en équipe) et de deux stages.',
+    semesters: [
+      { sem: 'S6', period: 'Janv. – Juin 2026', desc: 'CI/CD GitLab et SonarQube, analyse syntaxique avec ANTLR4 en Java, application Flutter et SQLite de gestion de projet.' },
+      { sem: 'S5', period: 'Sept. – Déc. 2025', desc: 'Flutter avancé avec Riverpod 3, Angular, API REST avec Node.js, bases de données graphe (Neo4j) et une game jam en équipe.' },
+      { sem: 'S4', period: 'Janv. – Juin 2025', desc: 'Bases de données avancées, développement web full-stack, applications Android, architectures distribuées et API REST.' },
+      { sem: 'S3', period: 'Sept. – Déc. 2024', desc: 'Algorithmique avancée, réseaux, applications Java (JavaFX) et web (PHP, Symfony), SAÉ en équipe de sept.' },
+      { sem: 'S2', period: 'Janv. – Juin 2024', desc: 'Programmation orientée objet en Java, bases de données SQL, web HTML/CSS/JS, gestion de projet agile.' },
+      { sem: 'S1', period: 'Sept. – Déc. 2023', desc: 'Fondamentaux : algorithmique, Python et Java, architecture des ordinateurs, outils Unix.' },
+    ],
   },
   {
-    id: 's5', type: 'acad', icon: 'graduation',
-    title: 'BUT Informatique — S5',
-    org: 'IUT2 Grenoble',
-    period: 'Sept. – Déc. 2025',
-    tags: ['acad'],
-    desc: "Riverpod 3 & Flutter avancé, pipeline CI/CD, développement d'applications multi-écrans et refactoring d'architecture.",
-    sem: 'S5',
-  },
-  {
-    id: 'stage-araymond', type: 'stage', icon: 'briefcase',
-    title: 'Stage — A.Raymond',
-    org: 'A.Raymond · Grenoble',
-    period: 'Avril – Juillet 2025',
-    tags: ['stage'],
-    desc: "Rédaction et automatisation de tests de non-régression avec TestComplete (SmartBear) sur les logiciels Raypro. Exploration de la fonctionnalité OCR, restructuration complète de la base de tests, contribution à l'amélioration continue de la qualité logicielle.",
-  },
-  {
-    id: 's4', type: 'acad', icon: 'graduation',
-    title: 'BUT Informatique — S4',
-    org: 'IUT2 Grenoble',
-    period: 'Janv. – Juin 2025',
-    tags: ['acad'],
-    desc: "Conception de bases de données avancées, développement web fullstack, architectures distribuées et APIs REST.",
-    sem: 'S4',
-  },
-  {
-    id: 's3', type: 'acad', icon: 'graduation',
-    title: 'BUT Informatique — S3',
-    org: 'IUT2 Grenoble',
-    period: 'Sept. – Déc. 2024',
-    tags: ['acad'],
-    desc: "Algorithmique avancée, réseaux, développement d'applications Java et Python, introduction aux systèmes embarqués.",
-    sem: 'S3',
-  },
-  {
-    id: 's2', type: 'acad', icon: 'graduation',
-    title: 'BUT Informatique — S2',
-    org: 'IUT2 Grenoble',
-    period: 'Janv. – Juin 2024',
-    tags: ['acad'],
-    desc: "POO Java, bases de données SQL, développement web HTML/CSS/JS, gestion de projet Agile et travail en équipe.",
-    sem: 'S2',
-  },
-  {
-    id: 's1', type: 'acad', icon: 'graduation',
-    title: 'BUT Informatique — S1',
-    org: 'IUT2 Grenoble',
-    period: 'Sept. – Déc. 2023',
-    tags: ['acad'],
-    desc: "Fondamentaux : algorithmique, introduction à Python et Java, architecture matérielle et logicielle, outils Unix.",
-    sem: 'S1',
-  },
-  {
-    id: 'france-ioi', type: 'formation', icon: 'book',
-    title: 'France IOI',
-    org: 'france-ioi.org',
-    period: '2020 – présent',
-    tags: ['formation'],
-    desc: "Exercices d'algorithmique et de programmation sur la plateforme France IOI.",
-  },
-  {
-    id: 'openclassrooms', type: 'formation', icon: 'book',
-    title: 'OpenClassrooms',
-    org: 'openclassrooms.com',
-    period: '2021 – présent',
-    tags: ['formation'],
-    desc: "Suivi de cours en ligne sur le développement web, mobile et l'informatique en général.",
-  },
-  {
-    id: 'emplois-saisonniers', type: 'other', icon: 'sprout',
-    title: 'Emplois saisonniers',
-    org: 'Exploitations agricoles · Drôme',
-    period: 'Étés 2021 – 2024',
-    tags: [],
-    desc: "Ramassage de l'ail et élagage dans plusieurs exploitations agricoles. Chef d'équipe en 2024.",
-  },
-  {
-    id: 'bac', type: 'acad', icon: 'award',
-    title: 'Baccalauréat général',
+    id: 'bac',
+    title: 'Baccalauréat général, mention bien',
     org: 'Lycée Les Catalins · Montélimar',
     period: '2023',
-    tags: ['acad'],
-    desc: "Spécialités Mathématiques & NSI (Numérique et Sciences Informatiques). Mention bien.",
+    desc: 'Spécialités Mathématiques et NSI (numérique et sciences informatiques).',
+  },
+]
+
+export const otherExperiences = [
+  {
+    id: 'saisonniers',
+    title: 'Emplois saisonniers agricoles',
+    org: 'Exploitations de la Drôme',
+    period: 'Étés 2021 – 2024',
+    desc: 'Récolte de l’ail et élagage dans plusieurs exploitations ; chef d’équipe en 2024.',
   },
   {
-    id: 'robotique', type: 'acad', icon: 'bot',
+    id: 'robotique',
     title: 'Compétition de robotique',
     org: 'Collège M. Duras · Montélimar',
     period: '2019',
-    tags: ['acad'],
-    desc: "Participation et victoire en compétition de robotique en équipe au collège.",
-  },
-  {
-    id: 'brevet', type: 'acad', icon: 'award',
-    title: 'Brevet des collèges',
-    org: 'Collège M. Duras · Montélimar',
-    period: '2019',
-    tags: ['acad'],
-    desc: "Diplôme national du brevet.",
+    desc: 'Participation et victoire en équipe.',
   },
 ]
 
+export const selfLearning = [
+  { id: 'france-ioi',     title: 'France-IOI',     period: 'Depuis 2020', desc: 'Exercices d’algorithmique et de programmation.' },
+  { id: 'openclassrooms', title: 'OpenClassrooms', period: 'Depuis 2021', desc: 'Cours en ligne de développement web, mobile et d’informatique générale.' },
+]
+
+// Compétences acquises au fil du parcours (page Parcours)
+export const skillTimeline = [
+  { label: 'Lycée', skills: ['Java', 'Flutter (débuts)'] },
+  { label: 'S1–S2', skills: ['Python', 'SQL', 'HTML / CSS', 'Java objet'] },
+  { label: 'S3–S4', skills: ['Firebase', 'Flutter avancé', 'PHP', 'Android', 'Réseaux'] },
+  { label: 'S5–S6', skills: ['Riverpod 3', 'Angular', 'GitLab CI', 'Neo4j', 'ANTLR4'] },
+  { label: 'Stages', skills: ['Tests automatisés', 'Vue.js en production', 'Python backend', 'Modbus', 'Docker'] },
+]
+
 // ─── PROJETS ──────────────────────────────────────────────────────────────────
-// Champs facultatifs (vides = blocs masqués) :
-//   screenshots : [{ src: '/images/projets/liftconnect-1.webp', alt: 'Écran des programmes' }, …]
-//                 captures au format portrait, déposées dans public/images/projets/
-//   stores      : { appStore: 'https://apps.apple.com/…', playStore: 'https://play.google.com/…' }
+// Champs principaux :
+//   category  : 'perso' | 'stage' | 'acad'      status : 'prod' | 'wip' | 'done' | 'proto'
+//   featured  : grande présentation sur l’accueil (projets avec captures)
+//   spotlight : carte « Autres projets » de l’accueil
+//   logo      : icône de l’application (sinon l’icône `icon`, voir src/core/icons.js)
+//   links     : [{ type: 'appstore' | 'playstore' | 'site' | 'github' | 'download', href, label? }]
+//   media     : { kind: 'phone' | 'wide', items: [{ src, alt, w, h }], highlight?: [index…] }
+//               fichiers dans public/images/projets/ ; highlight choisit les écrans des vignettes
+
+const shot = (id, file, alt, w, h) => ({ src: `/images/projets/${id}/${file}.webp`, alt, w, h })
+const phone = (id, file, alt) => shot(id, file, alt, 540, id === 'cador' ? 1200 : 1126)
+const wide = (id, file, alt) => shot(id, file, alt, 1600, 900)
 
 export const projects = [
+  // ── Personnels ──────────────────────────────────────────────────────────────
   {
-    id: 'liftconnect', icon: 'dumbbell',
+    id: 'liftconnect', icon: 'dumbbell', logo: '/images/projets/liftconnect/icon.webp',
     title: 'LiftConnect',
-    subtitle: 'SaaS mobile de musculation',
-    category: 'perso', status: 'prod', year: '2021 – présent', featured: true, saas: true, semester: null,
-    desc: "SaaS Flutter full-stack en production sur Android & iOS. Gestion de programmes, exercices avec substitutions, sessions de groupe partagées en temps réel, statistiques interactives et feed social. Backend Firestore avec 327 exercices et 17 programmes d'entraînement.",
-    longDesc: "LiftConnect est mon SaaS phare, développé depuis le lycée (Java) et réécrit entièrement en Flutter. L'application comprend : gestion d'entraînements personnalisés, bibliothèque de 327 exercices avec substitutions intelligentes, sessions de groupe partagées via Firestore en temps réel, statistiques interactives, synchronisation Google Drive, notifications push, et une landing page publique sur liftconnect.eu.",
-    tech: ['Flutter', 'Dart', 'Firebase', 'Firestore'],
-    link: 'https://liftconnect.eu',
-    github: 'https://github.com/thomas26215',
+    subtitle: 'Application de musculation pour iOS et Android',
+    summary: 'Application de musculation publiée sur l’App Store et Google Play : séances guidées, séances générées par IA, muscles suivis en 3D, carte des salles et progression entre amis.',
+    category: 'perso', status: 'prod', year: '2021 – présent', featured: true, rank: 1,
+    role: 'Conception, développement, design et publication',
+    team: 'Projet solo',
+    platforms: 'iOS · Android',
+    tech: ['Flutter', 'Dart', 'Firebase', 'Cloud Functions', 'SQLite', 'Algolia', 'RevenueCat', 'GitHub Actions'],
+    links: [
+      { type: 'appstore',  href: 'https://apps.apple.com/fr/app/lift-connect-musculation/id6757753677' },
+      { type: 'playstore', href: 'https://play.google.com/store/apps/details?id=com.liftconnect.app' },
+      { type: 'site',      href: 'https://liftconnect.eu' },
+    ],
+    body: [
+      'LiftConnect est né au lycée sous la forme d’une application Java, avant d’être entièrement réécrit en Flutter en 2025. C’est aujourd’hui une application complète, publiée sur l’App Store et Google Play, que je conçois, développe et publie seul.',
+      'Pendant l’entraînement, l’application guide série après série : charge, répétitions, minuteur de repos fiable même écran éteint, RPE et records. Autour des séances : programmes générés à partir d’un objectif décrit en une phrase, planification en cycles (Push, Pull, Legs…), statistiques par muscle sur un modèle 3D, carte des salles avec leur affluence, quêtes du jour et fil communautaire pour progresser entre amis.',
+      'Côté technique : Firebase (Auth, Firestore, Storage, Messaging, Crashlytics) et des Cloud Functions en Node.js, une base SQLite locale pour le hors-ligne, Algolia pour la recherche, RevenueCat pour les abonnements et ML Kit pour lire un carnet d’entraînement photographié. Le thème est entièrement personnalisable (palettes, dix styles de surface, polices), avec des tests qui vérifient le contraste de chaque écran. Les versions Android sont construites par GitHub Actions ; la landing page liftconnect.eu est développée en Vue 3.',
+    ],
     highlights: [
-      { icon: 'users',   label: 'Sessions de groupe partagées en temps réel' },
-      { icon: 'shuffle', label: 'Substitutions intelligentes d’exercices' },
-      { icon: 'chart',   label: 'Statistiques interactives' },
-      { icon: 'cloud',   label: 'Synchronisation Google Drive' },
-      { icon: 'bell',    label: 'Notifications push et feed social' },
+      { icon: 'timer',     label: 'Séance guidée : charges, séries, repos, RPE et records' },
+      { icon: 'sparkles',  label: 'Séances générées par l’IA à partir d’un objectif' },
+      { icon: 'activity',  label: 'Muscles travaillés suivis sur un modèle 3D' },
+      { icon: 'map',       label: 'Carte des salles et affluence signalée par les membres' },
+      { icon: 'users',     label: 'Fil communautaire, amis et séances de groupe' },
+      { icon: 'scan-text', label: 'Import depuis Strong, Hevy, FitNotes… ou un carnet photographié' },
     ],
-    saasStats: [
-      { label: 'Exercices', value: '327' },
-      { label: 'Programmes', value: '17' },
-      { label: 'Plateformes', value: 'iOS + Android' },
-      { label: 'En prod depuis', value: '2021' },
+    kpis: [
+      { value: '327',   label: 'exercices' },
+      { value: '17',    label: 'programmes' },
+      { value: 'v3.2',  label: 'version publiée' },
+      { value: '400+',  label: 'commits depuis 2025' },
     ],
-    screenshots: [],
-    stores: { appStore: '', playStore: '' },
+    history: [
+      { year: '2021', label: 'Première version en Java, au lycée' },
+      { year: '2025', label: 'Réécriture complète en Flutter et Firebase' },
+      { year: '2026', label: 'Publication sur l’App Store et Google Play, landing page liftconnect.eu' },
+    ],
+    media: {
+      kind: 'phone',
+      highlight: [2, 3, 4],   // écrans des vignettes (l’accueil montre déjà les deux premiers)
+      items: [
+        phone('liftconnect', 'accueil',    'Accueil : séance du jour suggérée, semaine et quêtes du jour'),
+        phone('liftconnect', 'seance',     'Séance en cours : charge, répétitions et consignes de l’exercice'),
+        phone('liftconnect', 'muscles',    'Progrès : muscles travaillés dans la semaine sur un modèle 3D'),
+        phone('liftconnect', 'communaute', 'Communauté : fil d’activité des amis et records partagés'),
+        phone('liftconnect', 'carte',      'Carte des salles avec leur affluence'),
+        phone('liftconnect', 'ia',         'Création d’une séance par l’IA à partir d’un objectif décrit'),
+        phone('liftconnect', 'bilan',      'Bilan de fin de séance : durée, volume et records'),
+        phone('liftconnect', 'theme-neon', 'Thème « Néon », l’un des styles d’apparence personnalisables'),
+      ],
+    },
   },
   {
-    id: 'araymond-tests', icon: 'scan-text',
-    title: 'Tests d\'intégration — A.Raymond',
-    subtitle: 'Stage A.Raymond',
-    category: 'stage', status: 'done', year: '2025', featured: false, semester: null,
-    desc: "Tests d'intégration d'interfaces avec TestComplete, exploration de la fonctionnalité OCR, et restructuration complète de la base de tests existante.",
-    longDesc: "Stage de 12 semaines chez A.Raymond (équipementier automobile mondial). Rédaction et exécution de scripts de tests d'interface automatisés avec TestComplete. Exploration et mise en pratique de la fonctionnalité OCR du logiciel. Restructuration complète de la base de tests existante pour améliorer l'organisation et la maintenabilité.",
-    tech: ['TestComplete', 'OCR'],
-    link: null, github: null,
+    id: 'cador', icon: 'trophy', logo: '/images/projets/cador/icon.webp',
+    title: 'Cador',
+    subtitle: 'Scores et classements entre amis',
+    summary: 'Application mobile pour suivre les parties entre amis sur le long terme : classement Elo, groupes et serveurs, tournois, scores en direct et badges à débloquer.',
+    category: 'perso', status: 'wip', year: '2026', featured: true, rank: 2,
+    role: 'Conception, développement et design',
+    team: 'Projet solo',
+    platforms: 'Android · iOS',
+    tech: ['Flutter', 'Dart', 'Firebase', 'Cloud Functions', 'Provider'],
+    links: [
+      { type: 'github', href: 'https://github.com/thomas26215/Podium' },
+    ],
+    body: [
+      'Cador remplace le carnet de scores qu’on oublie toujours : chaque partie est enregistrée et des classements permanents se construisent au fil des soirées jeux — victoires, points cumulés, ratio, moyenne par jeu et un classement Elo propre à chaque groupe.',
+      'Les joueurs se retrouvent dans des groupes et sous-groupes, ou dans des serveurs avec salons et événements planifiés. Une partie se saisit en quelques secondes ou se suit en direct, manche par manche, avec des équipes de deux à quatre. On peut aussi organiser des tournois à élimination, débloquer des badges et personnaliser son profil.',
+      'Côté technique : Flutter avec Provider, Firebase Auth et Firestore protégés par des règles de sécurité détaillées, Cloud Functions, notifications push, invitations par lien et QR code, export PDF des règles de jeu et une bibliothèque de jeux partagée. Des dépôts factices en mémoire permettent de tester toute l’interface sans Firebase.',
+    ],
+    highlights: [
+      { icon: 'trophy',     label: 'Classement Elo et statistiques par jeu' },
+      { icon: 'users',      label: 'Groupes, serveurs, salons et événements' },
+      { icon: 'activity',   label: 'Scores en direct, manche par manche' },
+      { icon: 'git-branch', label: 'Tournois avec tableau à élimination' },
+      { icon: 'award',      label: '76 badges et profils personnalisables' },
+      { icon: 'qr-code',    label: 'Invitations par lien et QR code' },
+    ],
+    media: {
+      kind: 'phone',
+      items: [
+        phone('cador', 'accueil',    'Accueil d’un groupe : leader de la saison, classement et dernières parties'),
+        phone('cador', 'classement', 'Classement Elo du groupe avec podium'),
+        phone('cador', 'profil',     'Profil d’un joueur : badges, statistiques et Elo'),
+        phone('cador', 'scores',     'Saisie des scores manche par manche et évolution des points'),
+        phone('cador', 'partie',     'Détail d’une partie : résultat et variations d’Elo'),
+        phone('cador', 'tournoi',    'Tournoi : tableau à élimination'),
+        phone('cador', 'badges',     'Collection de badges à débloquer'),
+        phone('cador', 'serveur',    'Serveur de jeux : classement de la saison'),
+      ],
+    },
   },
   {
-    id: 'apix-modbus', icon: 'sliders',
-    title: 'Éditeur Modbus — PixlExpert',
-    subtitle: 'Stage APIX Analytics',
-    category: 'stage', status: 'done', year: '2026', featured: true, semester: null,
-    desc: "Outil d'édition de paramètres Modbus intégré à l'interface PixlExpert. Navigation à deux niveaux, détection dynamique de colonnes, soumission HTTP vers backend Python.",
-    longDesc: "Projet de stage chez APIX Analytics (fabricant d'analyseurs de gaz CHROMPIX, GREENPIX). Première itération en HTML/JS dark GitHub-style, puis mockups Figma via plugin, et enfin implémentation Vue.js complète avec une interface interactive de type registre Modbus.",
-    tech: ['Vue.js', 'Python', 'Modbus', 'Figma'],
-    link: null, github: null,
+    id: 'fraglings', icon: 'gamepad', logo: '/images/projets/fraglings/icon.webp',
+    title: 'Fraglings',
+    subtitle: 'Jeu de combat en arène, en local et en ligne',
+    summary: 'Jeu de combat en pixel art de 1 à 4 joueurs, en local ou en ligne : dix modes dont un roguelike, un mode survie et une battle royale à vingt, au clavier, à la manette ou au doigt sur téléphone.',
+    category: 'perso', status: 'wip', year: '2024 – présent', featured: true, rank: 3,
+    role: 'Game design, programmation et intégration',
+    team: 'Projet solo',
+    platforms: 'Windows · Linux · Android',
+    tech: ['Godot 4', 'GDScript', 'ENet', 'UPnP'],
+    links: [
+      { type: 'download', href: 'https://github.com/thomas26215/Fraglings-releases', label: 'Téléchargement (sur code d’accès)' },
+    ],
+    body: [
+      'Fraglings est mon plus gros projet de jeu, commencé en 2024 sous le nom d’Arena Character. On s’y affronte de deux à quatre en local, au clavier ou à la manette, entre amis ou contre l’ordinateur. On y joue aussi ensemble contre des vagues de zombies, dans un roguelike avec boss, arbres de compétences et repaire, ou seul face à 19 IA dans une battle royale sur une grande île.',
+      'Le jeu en ligne fonctionne par salons : l’hôte crée une partie et ses amis la rejoignent avec un code de cinq signes, l’ouverture du port se faisant automatiquement par UPnP. Tout le jeu se joue aussi au doigt sur téléphone, en français ou en anglais, et il est distribué en versions Windows, Linux et Android.',
+      'Développé avec Godot 4 en GDScript : une centaine de scripts (26 000 lignes) et une quarantaine de scripts de tests. Les personnages, les 35 cartes et les 17 arènes de boss, toutes animées, sont créés pour le jeu.',
+    ],
+    highlights: [
+      { icon: 'gamepad',    label: '10 modes, dont roguelike, survie et battle royale' },
+      { icon: 'wifi',       label: 'Multijoueur en ligne par salons et code à cinq signes' },
+      { icon: 'users',      label: 'Jusqu’à quatre joueurs en local, clavier ou manette' },
+      { icon: 'smartphone', label: 'Version mobile jouable entièrement au doigt' },
+      { icon: 'bot',        label: 'IA adverses, profils et touches personnalisables' },
+      { icon: 'languages',  label: 'Jeu traduit en français et en anglais' },
+    ],
+    credits: 'Une partie des graphismes (les zombies et la trousse de soins) vient d’Arena, le jeu Scratch de theChAOTiC, sous licence CC BY-SA 2.0.',
+    media: {
+      kind: 'wide',
+      items: [
+        wide('fraglings', 'partie',  'Partie à quatre sur la carte FAIRGROUND'),
+        wide('fraglings', 'menu',    'Écran d’accueil et personnages du jeu'),
+        wide('fraglings', 'roadmap', 'Feuille de route publiée pour les joueurs'),
+      ],
+    },
+  },
+  {
+    id: 'interro', icon: 'book-open',
+    title: 'Interro',
+    subtitle: 'Révisions assistées par Claude, à partir de ses notes Obsidian',
+    summary: 'Application Android qui transforme un coffre de notes Obsidian en leçons et en interrogations : Claude explique, questionne et corrige, et l’application insiste sur les points fragiles.',
+    category: 'perso', status: 'wip', year: '2026', rank: 4, spotlight: true,
+    role: 'Conception et développement',
+    team: 'Projet solo',
+    platforms: 'Android',
+    tech: ['Flutter', 'Dart', 'API Claude', 'Obsidian', 'LaTeX'],
+    links: [],
+    body: [
+      'Interro lit directement les cours d’un coffre Obsidian sur le téléphone. On choisit une partie de chapitre, ou on la demande en une phrase, et Claude en tire une leçon pas à pas ou une interrogation : QCM et questions ouvertes, corrigées avec un barème à partir des notes elles-mêmes.',
+      'On peut répondre à l’écran ou à voix haute en marchant, grâce à la dictée. L’historique garde chaque interrogation, repère les notions fragiles et y consacre ensuite davantage de questions ; à la fin, l’application rouvre les fiches du cours en surlignant les passages qui ont manqué. Les formules LaTeX des notes sont dessinées comme dans Obsidian.',
+      'La clé API de l’utilisateur est chiffrée dans le Keystore Android et seules les parties révisées sont envoyées à Claude : la recherche des coffres, la lecture des notes et le sommaire restent sur le téléphone. Les tests couvrent la lecture d’un coffre, le client de l’API et tous les parcours, sur deux tailles d’écran et deux tailles de texte.',
+    ],
+    highlights: [
+      { icon: 'book-open', label: 'Leçons et interrogations tirées de ses propres notes' },
+      { icon: 'check',     label: 'Correction des réponses ouvertes avec barème' },
+      { icon: 'mic',       label: 'Dictée des réponses, pour réviser en marchant' },
+      { icon: 'target',    label: 'Points fragiles suivis d’une interrogation à l’autre' },
+      { icon: 'sigma',     label: 'Rendu des formules LaTeX' },
+      { icon: 'lock',      label: 'Clé API chiffrée, notes gardées sur le téléphone' },
+    ],
+  },
+  {
+    id: 'dronecell', icon: 'battery',
+    title: 'DroneCell',
+    subtitle: 'Suivi des batteries d’une flotte de drones',
+    summary: 'Application mobile qui suit l’usure des batteries de drones : cycles de charge, capacité, état et statut de chaque batterie, statistiques de la flotte et synchronisation facultative.',
+    category: 'perso', status: 'wip', year: '2026', rank: 5, spotlight: true,
+    role: 'Conception et développement',
+    team: 'Projet solo',
+    platforms: 'Android · iOS',
+    tech: ['Flutter', 'Dart', 'SQLite', 'Firebase'],
+    links: [
+      { type: 'github', href: 'https://github.com/thomas26215/drone' },
+    ],
+    body: [
+      'DroneCell suit la santé des batteries d’une flotte de drones. Pour chaque drone, on enregistre ses batteries — type, capacité en mAh, cycles effectués et maximum, niveau de charge — et l’application en déduit leur usure et leur statut : OK, à surveiller, à remplacer ou hors service.',
+      'Les cycles se comptent à chaque charge, les listes se trient par nom ou par usure et un écran de statistiques résume l’état de la flotte. L’application fonctionne sans compte, avec une base SQLite locale ; un compte facultatif synchronise les données avec Firestore, en proposant de fusionner ou de remplacer les données existantes. Les données s’importent et s’exportent en CSV ou en Excel.',
+    ],
+    highlights: [
+      { icon: 'battery',          label: 'Usure et statut calculés pour chaque batterie' },
+      { icon: 'repeat',           label: 'Compteur de cycles de charge' },
+      { icon: 'chart',            label: 'Statistiques de la flotte' },
+      { icon: 'cloud',            label: 'Hors ligne avec SQLite, synchronisation Firestore facultative' },
+      { icon: 'file-spreadsheet', label: 'Import et export CSV ou Excel' },
+    ],
+  },
+  {
+    id: 'retiens', icon: 'bell',
+    title: 'Retiens',
+    subtitle: 'Rappels de révision par répétition espacée',
+    summary: 'Application de rappels de révision fondée sur la répétition espacée : chaque révision, notée de « Oublié » à « Facile », repousse plus ou moins loin le rappel suivant.',
+    category: 'perso', status: 'wip', year: '2026', rank: 6, spotlight: true,
+    role: 'Conception et développement',
+    team: 'Projet solo',
+    platforms: 'Android',
+    tech: ['Flutter', 'Dart', 'Firebase', 'Notifications locales'],
+    links: [
+      { type: 'github', href: 'https://github.com/thomas26215/Retiens' },
+    ],
+    body: [
+      'Retiens n’est pas une application de flashcards : on y note simplement un sujet étudié dans la journée (par exemple « Chapitre 1 : fondamentaux ») et l’application le rappelle dès le lendemain.',
+      'Chaque révision est notée — Oublié, Difficile, Bien ou Facile — et le rappel suivant est d’autant plus éloigné que la révision s’est bien passée. Notifications locales planifiées, widget d’écran d’accueil et synchronisation avec Firebase.',
+    ],
+    highlights: [
+      { icon: 'repeat', label: 'Intervalles calculés selon la réussite de chaque révision' },
+      { icon: 'bell',   label: 'Rappels par notifications planifiées' },
+      { icon: 'smartphone', label: 'Widget d’écran d’accueil' },
+    ],
+  },
+  {
+    id: 'logicdle', icon: 'lightbulb',
+    title: 'LogicDle',
+    subtitle: 'Jeu de culture et d’estimation quotidien',
+    summary: 'Jeu web en Vue 3 inspiré d’une émission de télévision : question du jour, cinq modes de jeu, duels en ligne, création de questions et profils joueurs.',
+    category: 'perso', status: 'done', year: '2025', rank: 7, spotlight: true,
+    role: 'Conception et développement',
+    team: 'Projet solo',
+    platforms: 'Web',
+    tech: ['Vue 3', 'Pinia', 'Firebase', 'JavaScript'],
+    links: [
+      { type: 'github', href: 'https://github.com/thomas26215/logicdle' },
+    ],
+    body: [
+      'LogicDle propose chaque jour une nouvelle question, et cinq modes de jeu avec leurs variantes de difficulté : questions, estimations, enchaînements jusqu’à l’erreur… Le mode duel permet d’affronter un ami en ligne depuis un salon.',
+      'L’état est géré avec Pinia (partie, duels, authentification, thème clair ou sombre), les questions et les comptes sont stockés sur Firebase, et des scripts Node.js génèrent, importent et planifient les questions du jour.',
+    ],
+    highlights: [
+      { icon: 'calendar', label: 'Question du jour renouvelée automatiquement' },
+      { icon: 'swords',   label: 'Duels en ligne entre amis' },
+      { icon: 'palette',  label: 'Thème clair ou sombre mémorisé' },
+    ],
   },
   {
     id: 'score-reader', icon: 'music',
     title: 'Score Reader',
     subtitle: 'Lecteur de partitions musicales',
-    category: 'perso', status: 'wip', year: '2025', featured: true, semester: null,
-    desc: "App Flutter de lecture de partitions avec format JSON custom (.score), rendu CustomPainter, moteur de playback, gestion de bibliothèque et navigation multi-écrans.",
-    longDesc: "Score Reader reprend l'identité visuelle de LiftConnect (fond #080C12, accent cyan #00D9FF). Il intègre un rendu de portée musicale via CustomPainter, un moteur de playback custom, et gère des partitions au format .score (JSON custom). Demo : « La Groupie du Pianiste » de Michel Berger.",
+    summary: 'Application Flutter de lecture de partitions : format JSON maison, rendu de la portée avec CustomPainter, moteur de lecture et bibliothèque de partitions.',
+    category: 'perso', status: 'wip', year: '2025', rank: 8, spotlight: true,
+    role: 'Conception et développement',
+    team: 'Projet solo',
     tech: ['Flutter', 'Dart', 'CustomPainter'],
-    link: null, github: null,
+    links: [],
+    body: [
+      'Score Reader affiche et joue des partitions décrites dans un format JSON maison (.score). La portée est dessinée avec CustomPainter, un moteur de lecture fait défiler la musique, et une bibliothèque range les partitions sur plusieurs écrans.',
+      'L’application reprend l’identité visuelle de LiftConnect ; la partition de démonstration est « La Groupie du pianiste » de Michel Berger.',
+    ],
   },
   {
-    id: 'logicdle', icon: 'lightbulb',
-    title: 'LogicDle',
-    subtitle: 'Jeu de logique quotidien',
-    category: 'perso', status: 'done', year: '2025', featured: true, semester: null,
-    desc: "Vue 3 + Pinia, inspiré d'une émission TV française. 5 modes de jeu, thème sombre/clair, livraison ZIP.",
-    longDesc: "Application Vue 3 full-stack côté client. 5 modes de jeu différents avec variantes de difficulté, système de thème dark/light persisté, animations CSS. Livré packagé en ZIP pour déploiement statique.",
-    tech: ['Vue 3', 'Pinia', 'JavaScript', 'CSS'],
-    link: null, github: null,
+    id: 'la-batie-rolland', icon: 'map',
+    title: 'La Bâtie-Rolland',
+    subtitle: 'Application web pour la vie d’un village',
+    summary: 'Maquette fonctionnelle d’une application web pour un village de la Drôme : carte interactive des repères et des commerces, activités, actualités, événements et propositions des habitants.',
+    category: 'perso', status: 'proto', year: '2026', rank: 9,
+    role: 'Conception et développement',
+    team: 'Projet solo',
+    platforms: 'Web (mobile et ordinateur)',
+    tech: ['Vue 3', 'Vue Router', 'Leaflet'],
+    links: [
+      { type: 'github', href: 'https://github.com/thomas26215/La-B-tie-Rolland' },
+    ],
+    body: [
+      'Prototype d’application web pour La Bâtie-Rolland : une carte Leaflet des repères et des commerces, les activités des associations, les actualités, les sorties du dimanche, les événements et les propositions des habitants.',
+      'L’interface s’adapte à l’écran : barre latérale sur ordinateur, en-tête et navigation en bas d’écran sur mobile. Les contenus sont pour l’instant des données d’exemple.',
+    ],
+  },
+  {
+    id: 'summon-clash', icon: 'dices',
+    title: 'Summon Clash',
+    subtitle: 'Prototype de jeu de stratégie',
+    summary: 'Prototype Unity d’un jeu de stratégie en 1 contre 1 : on invoque des unités tirées au hasard selon leur rareté, on en déploie trois et on les fusionne pour en obtenir de plus rares.',
+    category: 'perso', status: 'proto', year: '2025', rank: 10,
+    role: 'Game design et programmation',
+    team: 'Projet solo',
+    tech: ['Unity', 'C#'],
+    links: [
+      { type: 'github', href: 'https://github.com/thomas26215/Summon-Clash' },
+    ],
+    body: [
+      'Le game design prévoit six raretés d’unités (de commune à mythique), un deck à composer avant chaque combat, un coût d’invocation qui augmente à chaque tirage et une fusion risquée qui donne une unité aléatoire de rareté supérieure.',
+      'Le prototype implémente l’invocation aléatoire pondérée par la rareté, les données des personnages et du deck, et la gestion d’une armée de trois unités ; la fusion, les combats en ligne et les ligues restent décrits dans le dépôt.',
+    ],
+  },
+  {
+    id: 'gamestore', icon: 'store',
+    title: 'GameStore',
+    subtitle: 'Exercice d’interface en Flutter',
+    summary: 'Vitrine de jeux vidéo réalisée pour s’exercer à Flutter : accueil par catégories, nouveautés et jeux populaires, fiche détaillée avec en-tête défilant et notation.',
+    category: 'perso', status: 'done', year: '2025', rank: 11,
+    role: 'Développement',
+    team: 'Projet solo',
+    tech: ['Flutter', 'Dart'],
+    links: [
+      { type: 'github', href: 'https://github.com/thomas26215/GameStore' },
+    ],
+    body: [
+      'Application d’entraînement à Flutter : en-tête et catégories, listes des nouveautés et des jeux populaires, page de détail avec en-tête défilant (slivers), galerie de captures, notation des avis et boutons animés.',
+    ],
+  },
+  {
+    id: 'obsidian', icon: 'network',
+    title: 'Base de connaissances Obsidian',
+    subtitle: 'Gestion des connaissances personnelles',
+    summary: 'Plus de 1 200 notes interconnectées — programmation, cours, neurosciences, productivité — organisées avec Obsidian ; mes cours servent aussi de source à l’application Interro.',
+    category: 'perso', status: 'wip', year: '2022 – présent', rank: 12,
+    role: 'Organisation et rédaction',
+    team: 'Projet solo',
+    tech: ['Obsidian', 'Markdown'],
+    links: [
+      { type: 'github', href: 'https://github.com/thomas26215/Obsidian', label: 'Coffre principal' },
+      { type: 'github', href: 'https://github.com/thomas26215/Second-cerveau', label: 'Coffre « Second cerveau »' },
+    ],
+    body: [
+      'Système personnel de gestion des connaissances construit avec Obsidian : plus de 1 200 notes structurées et reliées entre elles, en programmation, cours, neurosciences et productivité, avec des plugins pour automatiser l’organisation et la navigation.',
+      'Mes notes de cours, réorganisées dans un nouveau coffre (« Second cerveau »), suivent des conventions précises — frontmatter, niveaux de titres, notions à savoir par cœur — qu’exploite l’application Interro pour générer leçons et interrogations.',
+    ],
+  },
+
+  // ── Stages ─────────────────────────────────────────────────────────────────
+  {
+    id: 'apix-modbus', icon: 'sliders',
+    title: 'Éditeur Modbus — PixlExpert',
+    subtitle: 'Stage chez APIX Analytics',
+    summary: 'Outil web de configuration des analyseurs de gaz d’APIX Analytics : éditeur de registres Modbus intégré à l’interface PixlExpert, en Vue.js avec un backend Python.',
+    category: 'stage', status: 'done', year: '2026', period: 'Mars – Juin 2026',
+    role: 'Développeur web stagiaire',
+    team: 'Entreprise APIX Analytics',
+    tech: ['Vue.js', 'Python', 'Django', 'FastAPI', 'Modbus', 'Docker', 'GitLab CI', 'Figma'],
+    links: [],
+    body: [
+      'APIX Analytics conçoit et fabrique des analyseurs de gaz (gammes CHROMPIX et GREENPIX). Pendant ce stage, j’ai développé un outil web pour configurer et piloter ces appareils, intégré à leur interface PixlExpert.',
+      'L’éditeur présente les paramètres sous forme de registres Modbus, avec une navigation à deux niveaux et une détection dynamique des colonnes, et soumet les modifications par HTTP au backend Python (Django, FastAPI). Le projet est passé par une première version en HTML/JS, des maquettes Figma, puis une implémentation complète en Vue.js, déployée par GitLab CI et Docker.',
+    ],
+    highlights: [
+      { icon: 'sliders',    label: 'Éditeur de registres Modbus interactif' },
+      { icon: 'layers',     label: 'Navigation à deux niveaux, colonnes détectées dynamiquement' },
+      { icon: 'server',     label: 'Backend Python (Django, FastAPI)' },
+      { icon: 'git-branch', label: 'Déploiement GitLab CI et Docker' },
+    ],
+  },
+  {
+    id: 'araymond-tests', icon: 'scan-text',
+    title: 'Tests automatisés — Raypro',
+    subtitle: 'Stage chez A.Raymond',
+    summary: 'Automatisation de tests de non-régression des logiciels Raypro avec TestComplete, exploration de l’OCR et restructuration complète de la base de tests.',
+    category: 'stage', status: 'done', year: '2025', period: 'Avril – Juillet 2025',
+    role: 'Stagiaire en qualité logicielle',
+    team: 'Entreprise A.Raymond',
+    tech: ['TestComplete', 'OCR', 'Tests de non-régression'],
+    links: [],
+    body: [
+      'Stage de douze semaines chez A.Raymond, équipementier automobile international. J’ai rédigé et exécuté des scripts de tests d’interface automatisés avec TestComplete (SmartBear) sur les logiciels Raypro.',
+      'J’ai également exploré et mis en pratique la reconnaissance de texte (OCR) du logiciel, puis restructuré entièrement la base de tests existante pour en améliorer l’organisation et la maintenabilité.',
+    ],
+    highlights: [
+      { icon: 'check',     label: 'Tests de non-régression automatisés' },
+      { icon: 'scan-text', label: 'Exploration de la reconnaissance de texte (OCR)' },
+      { icon: 'layers',    label: 'Base de tests réorganisée et plus maintenable' },
+    ],
+  },
+
+  // ── Académiques ─────────────────────────────────────────────────────────────
+  {
+    id: 'antlr4', icon: 'braces',
+    title: 'Interpréteur ANTLR4',
+    subtitle: 'Analyse syntaxique d’un langage vectoriel',
+    summary: 'Grammaire ANTLR4 d’un langage vectoriel et visiteur Java complet pour en interpréter les expressions, boucles et conditions.',
+    category: 'acad', status: 'done', year: '2026', semester: 'S6',
+    tech: ['Java', 'ANTLR4'],
+    body: ['Projet d’analyse syntaxique (R6.REAL.08) : écriture d’une grammaire ANTLR4 pour un langage vectoriel, puis d’un visiteur Java complet pour interpréter les expressions vectorielles, les boucles et les conditions.'],
+  },
+  {
+    id: 'sae-gestion', icon: 'calendar',
+    title: 'SAÉ — Gestion de projet',
+    subtitle: 'Application Flutter et SQLite',
+    summary: 'Application Flutter de gestion de projet : groupes de travail, calendrier des réunions et réservation de salles, sur une base SQLite locale.',
+    category: 'acad', status: 'done', year: '2026', semester: 'S6',
+    tech: ['Flutter', 'Dart', 'SQLite'],
+    body: ['SAÉ Flutter complète avec SQLite local : gestion de groupes de travail, calendrier de réunions, système de réservation de salles et exports. Interface multi-écrans avec navigation imbriquée.'],
+  },
+  {
+    id: 'contagium', icon: 'flask-conical',
+    title: 'Contagium',
+    subtitle: 'Game jam de trois jours et demi',
+    summary: 'Jeu d’action en Python créé en équipe lors d’une game jam organisée par l’IUT, sur le thème imposé du Moyen Âge et de la mécanique « apparaître / disparaître ».',
+    category: 'acad', status: 'done', year: '2025', semester: 'S5',
+    team: 'Projet d’équipe',
+    tech: ['Python', 'Pygame', 'Git'],
+    links: [
+      { type: 'github', href: 'https://github.com/thomas26215/Game-Jam-2025' },
+    ],
+    body: [
+      'En médecin de la peste, le joueur parcourt une ville infestée pour récupérer des potions et les lancer sur les pestiférés afin de les soigner, sans se laisser toucher, avant de franchir le portail qui mène à leur monde.',
+      'Carte en tuiles, mini-carte, interface de jeu, ennemis, potions et bruitages : tout a été conçu et développé en trois jours et demi, à plusieurs sur un dépôt commun.',
+    ],
+  },
+  {
+    id: 'heroes-aetheria', icon: 'swords',
+    title: 'Heroes of Aetheria',
+    subtitle: 'Application Angular de jeu de rôle',
+    summary: 'Application Angular 20 partie du tutoriel « Tour of Heroes » et transformée en jeu de rôle : héros, armes, fiche éditable et combats simples.',
+    category: 'acad', status: 'done', year: '2025', semester: 'S5',
+    tech: ['Angular', 'TypeScript', 'Firebase', 'SCSS'],
+    links: [
+      { type: 'github', href: 'https://github.com/thomas26215/Heroes-of-Aetheria' },
+    ],
+    body: [
+      'Tableau de bord des héros, fiche détaillée avec un formulaire réactif pour éditer leurs caractéristiques, pages de création de héros et d’armes, et une première page de combat. Les données passent par Firebase avec AngularFire, et l’application utilise le rendu côté serveur d’Angular.',
+      'Un document de game design décrit la suite envisagée : un roguelite à choix, avec races, classes, donjons générés et combinaisons d’équipements.',
+    ],
+  },
+  {
+    id: 'serveur-rest-muscu', icon: 'server',
+    title: 'API REST de musculation',
+    subtitle: 'Node.js, Express et OpenAPI',
+    summary: 'Serveur REST pour une application de musculation : exercices, groupes musculaires et séances, documenté avec OpenAPI 3.1.',
+    category: 'acad', status: 'done', year: '2025', semester: 'S5',
+    tech: ['Node.js', 'Express', 'OpenAPI', 'REST'],
+    links: [
+      { type: 'github', href: 'https://github.com/thomas26215/Serveur-Rest-muscu' },
+    ],
+    body: ['Serveur Node.js et Express organisé en routes, contrôleurs et middlewares : CRUD complet sur les exercices, les groupes musculaires et les séances, données en JSON et respect des conventions HTTP. Une spécification OpenAPI documente chaque route et un rapport accompagne le rendu.'],
+  },
+  {
+    id: 'bacon-number', icon: 'share-2',
+    title: 'Guess the Bacon Number',
+    subtitle: 'Jeu sur une base de données graphe Neo4j',
+    summary: 'Jeu en Python sur une base de films Neo4j : deviner combien de films séparent deux acteurs tirés au hasard.',
+    category: 'acad', status: 'done', year: '2025', semester: 'S5',
+    tech: ['Python', 'Neo4j', 'Cypher', 'Jupyter', 'Docker'],
+    links: [
+      { type: 'github', href: 'https://github.com/thomas26215/guess-the-bacon-number' },
+    ],
+    body: ['Le notebook tire deux acteurs ayant joué dans au moins vingt films, calcule leur « Bacon Number » par une requête Cypher de plus court chemin, puis laisse le joueur deviner avec un système de vies, avant d’afficher le chemin d’acteurs et de films qui les relie. Neo4j tourne dans Docker.'],
+  },
+  {
+    id: 'chaos-pizza', icon: 'git-branch',
+    title: 'Chaos Pizza — CI/CD',
+    subtitle: 'Pipeline GitLab et SonarQube',
+    summary: 'Pipeline CI/CD GitLab avec runner local, analyse de qualité SonarQube et déploiement automatisé d’une API Node.js.',
+    category: 'acad', status: 'done', year: '2025', semester: 'S5',
+    tech: ['GitLab CI', 'SonarQube', 'Node.js', 'Docker'],
+    body: ['Mise en place d’un pipeline CI/CD complet sur GitLab avec runner local, intégration de SonarQube pour les métriques de qualité (couverture, code smells, duplication) et déploiement automatisé de l’API Node.js.'],
+  },
+  {
+    id: 'minesweeper', icon: 'bomb',
+    title: 'Démineur Flutter',
+    subtitle: 'Refactoring avec Riverpod 3',
+    summary: 'Démineur Flutter refactorisé avec Riverpod 3 (Notifier, NotifierProvider), en séparant logique de jeu et présentation.',
+    category: 'acad', status: 'done', year: '2025', semester: 'S5',
+    tech: ['Flutter', 'Dart', 'Riverpod 3'],
+    body: ['Refactoring complet d’un démineur Flutter pour utiliser Riverpod 3 et ses providers typés. Architecture en couches (domaine, état, interface) et tests unitaires sur la logique de jeu.'],
+  },
+  {
+    id: 'jeux-enfants', icon: 'smile',
+    title: 'Jeux éducatifs pour enfants',
+    subtitle: 'Application Android en Java',
+    summary: 'Application Android de jeux éducatifs : tables de multiplication, questions de sciences, niveaux, difficulté et résultats enregistrés.',
+    category: 'acad', status: 'done', year: '2025', semester: 'S4',
+    tech: ['Java', 'Android', 'Room'],
+    links: [
+      { type: 'github', href: 'https://github.com/thomas26215/Application-mobile-jeu-enfants' },
+    ],
+    body: ['Comptes utilisateurs avec connexion, choix du jeu, du niveau et de la difficulté, quiz de mathématiques et de sciences, et enregistrement des résultats dans une base locale Room. Le projet a aussi porté sur le cycle de vie des activités et la pile de navigation Android.'],
+  },
+  {
+    id: 'sae-patrimoine', icon: 'landmark',
+    title: 'SAÉ 3.01 — Rezisten',
+    subtitle: 'Histoires interactives sur la Seconde Guerre mondiale',
+    summary: 'Plateforme web de préservation du patrimoine : des récits à choix multiples sur la Seconde Guerre mondiale, que les utilisateurs parcourent et que des créateurs peuvent écrire.',
+    category: 'acad', status: 'done', year: '2024', semester: 'S3',
+    team: 'Équipe de 7',
+    tech: ['PHP', 'PostgreSQL', 'JavaScript', 'HTML / CSS', 'PHPUnit'],
+    links: [
+      { type: 'github', href: 'https://github.com/thomas26215/rezisten' },
+    ],
+    body: [
+      'Outil éducatif interactif qui combine technologie et histoire : histoires découpées en chapitres, personnages, lieux, dialogues et questions, avec des comptes joueur, créateur et administrateur.',
+      'Application PHP en architecture MVC (contrôleurs, modèles d’accès aux données, vues) sur PostgreSQL, avec envoi d’e-mails et documentation de conception. J’ai notamment conçu des scénarios et développé les fonctionnalités interactives en JavaScript.',
+    ],
   },
   {
     id: 'sae-javafx', icon: 'app-window',
     title: 'SAÉ — Logiciel de gestion en équipe',
-    subtitle: 'JavaFX · Architecture MVC',
-    category: 'acad', status: 'done', year: '2024', featured: false, semester: 'S3',
-    desc: "Développement en équipe d'un logiciel de gestion avec JavaFX et FXML, en suivant l'architecture MVC.",
-    longDesc: "Projet en équipe de conception et développement d'un logiciel de gestion avec interface graphique JavaFX/FXML. Application de l'architecture MVC pour séparer la logique métier, la vue et le contrôleur.",
+    subtitle: 'JavaFX et architecture MVC',
+    summary: 'Développement en équipe d’un logiciel de gestion avec JavaFX et FXML, en architecture MVC.',
+    category: 'acad', status: 'done', year: '2024', semester: 'S3',
+    team: 'Projet d’équipe',
     tech: ['Java', 'JavaFX', 'FXML', 'MVC'],
-    link: null, github: null,
+    body: ['Conception et développement en équipe d’un logiciel de gestion avec une interface graphique JavaFX/FXML. L’architecture MVC sépare la logique métier, la vue et le contrôleur.'],
+  },
+  {
+    id: 'sae-app-mobile', icon: 'smartphone',
+    title: 'SAÉ — Application mobile et web',
+    subtitle: 'Android, Symfony et API REST',
+    summary: 'Refactoring et évolution d’une application Android existante, d’un site Symfony et de leur API : nettoyage du code et nouvelles fonctionnalités.',
+    category: 'acad', status: 'done', year: '2024', semester: 'S3',
+    tech: ['Java', 'Android', 'Symfony', 'JavaScript', 'Postman'],
+    body: ['Travail sur du code existant : optimisation du code mobile Android, intégration de nouvelles fonctionnalités, amélioration du site Symfony et de l’API, testée avec Postman.'],
+  },
+  {
+    id: 'faerun', icon: 'castle',
+    title: 'Projet Faerun',
+    subtitle: 'Jeu de plateau en Java orienté objet',
+    summary: 'Simulation d’un jeu de plateau en Java — guerriers nains et elfes, chefs, châteaux et plateau — pour pratiquer la programmation orientée objet.',
+    category: 'acad', status: 'done', year: '2024', semester: 'S2',
+    tech: ['Java', 'POO'],
+    body: ['Projet fil rouge du module de programmation objet : hiérarchie de classes de guerriers (nains, elfes et leurs chefs), châteaux par couleur et plateau de carreaux, avec des classes utilitaires et des tests.'],
   },
   {
     id: 'sae-101', icon: 'newspaper',
     title: 'SAÉ 1.01 — Évaluation de dépêches',
-    subtitle: 'Programme Java de tri de dépêches',
-    category: 'acad', status: 'done', year: '2023', featured: false, semester: 'S1',
-    desc: "Développement d'un système Java d'évaluation de dépêches journalistiques par catégorie, avec comparaison et optimisation algorithmique. Rapport en anglais.",
-    longDesc: "Création d'un logiciel client d'évaluation de dépêches, suivi d'une analyse comparative des approches algorithmiques pour en améliorer les performances. Projet en binôme : création du programme et rédaction du rapport en anglais, puis optimisation de la vitesse d'exécution. A renforcé les compétences Java et la compréhension de l'analyse de performances algorithmiques.",
-    tech: ['Java', 'GitHub', 'Obsidian'],
-    link: null, github: null,
+    subtitle: 'Classement de dépêches en Java',
+    summary: 'Programme Java d’évaluation de dépêches journalistiques par catégorie, avec comparaison et optimisation des algorithmes ; rapport rédigé en anglais.',
+    category: 'acad', status: 'done', year: '2023', semester: 'S1',
+    team: 'Binôme',
+    tech: ['Java', 'Git'],
+    body: ['Création d’un programme d’évaluation de dépêches, puis analyse comparative des approches algorithmiques pour en améliorer les performances. En binôme : développement du programme et rapport en anglais, puis optimisation de la vitesse d’exécution.'],
   },
   {
     id: 'sae-102', icon: 'terminal',
-    title: 'SAÉ 1.02 — Environnement de dev',
-    subtitle: 'Installation VM Linux documentée',
-    category: 'acad', status: 'done', year: '2023', featured: false, semester: 'S1',
-    desc: "Installation et configuration d'un environnement de développement virtualisé sous Linux (Qemu), avec documentation complète et schémas explicatifs.",
-    longDesc: "Projet individuel : installation d'un poste de développement sur machine virtuelle Qemu, documentation du processus d'installation, et création de schémas pédagogiques avec Miro. A conduit à installer Linux en autonomie sur la machine personnelle par la suite.",
-    tech: ['Qemu', 'Linux', 'LibreOffice', 'Miro'],
-    link: null, github: null,
+    title: 'SAÉ 1.02 — Environnement de développement',
+    subtitle: 'Installation documentée d’une VM Linux',
+    summary: 'Installation et configuration d’un environnement de développement Linux virtualisé (QEMU), avec documentation complète et schémas.',
+    category: 'acad', status: 'done', year: '2023', semester: 'S1',
+    tech: ['QEMU', 'Linux'],
+    body: ['Installation d’un poste de développement sur une machine virtuelle QEMU, documentation du processus et schémas pédagogiques réalisés avec Miro. Ce projet m’a ensuite conduit à installer Linux sur mon ordinateur personnel.'],
   },
   {
     id: 'sae-104', icon: 'database',
     title: 'SAÉ 1.04 — Base de données Titanic',
     subtitle: 'Conception et requêtes SQL',
-    category: 'acad', status: 'done', year: '2023', featured: false, semester: 'S1',
-    desc: "Conception et implémentation d'une base de données relationnelle à partir des données du Titanic, avec validation par requêtes SQL.",
-    longDesc: "Analyse de sources de données en ligne, établissement des tables à partir de règles de gestion, et validation des données via requêtes SQL. Projet en binôme : mise en place de la BDD et requêtes SQL d'un côté, vérification des données et intégration web de l'autre.",
-    tech: ['SQL', 'Notion', 'GitHub'],
-    link: null, github: null,
+    summary: 'Conception et implémentation d’une base de données relationnelle à partir des données du Titanic, validée par des requêtes SQL.',
+    category: 'acad', status: 'done', year: '2023', semester: 'S1',
+    team: 'Binôme',
+    tech: ['SQL'],
+    body: ['Analyse de sources de données, définition des tables à partir de règles de gestion et validation par des requêtes SQL. En binôme : mise en place de la base et des requêtes d’un côté, vérification des données et intégration web de l’autre.'],
   },
   {
     id: 'sae-105', icon: 'globe',
     title: 'SAÉ 1.05 — Site web IBM',
-    subtitle: 'Site HTML/CSS de présentation entreprise',
-    category: 'acad', status: 'done', year: '2023', featured: false, semester: 'S1',
-    desc: "Création d'un site HTML/CSS présentant IBM à des étudiants stagiaires, avec recueil des besoins client, maquette, et mise en valeur des contributions économiques, technologiques et environnementales.",
-    longDesc: "Projet en équipe : recueil des besoins client, conception d'une maquette sur Whimsical, puis développement du site. Rôle de chef de développement avec délégation des tâches. A amélioré la maîtrise de GitHub, du code HTML/CSS et la capacité à analyser une entreprise.",
-    tech: ['HTML', 'CSS', 'GitHub', 'Whimsical', 'Notion'],
-    link: null, github: null,
-  },
-  {
-    id: 'sae-patrimoine', icon: 'landmark',
-    title: 'SAÉ S3 — Préservation du patrimoine',
-    subtitle: 'Site interactif sur la Seconde Guerre Mondiale',
-    category: 'acad', status: 'done', year: '2024', featured: false, semester: 'S3',
-    desc: "Plateforme web de préservation du patrimoine historique (thème WWII) avec des récits à choix multiples permettant aux utilisateurs de construire des histoires personnalisées.",
-    longDesc: "Création d'un outil éducatif interactif combinant technologie et histoire. Conception des scénarios et des fonctionnalités interactives en JavaScript. Le projet a renforcé les compétences en développement web, travail en équipe et culture historique.",
-    tech: ['HTML', 'CSS', 'JavaScript', 'GitHub'],
-    link: null, github: null,
-  },
-  {
-    id: 'sae-app-mobile', icon: 'smartphone',
-    title: 'SAÉ S3 — Amélioration app mobile & web',
-    subtitle: 'Java Android + Symfony + API REST',
-    category: 'acad', status: 'done', year: '2024', featured: false, semester: 'S3',
-    desc: "Refactoring et amélioration d'une application Android existante, d'un site Symfony et de leur API : nettoyage du code legacy et intégration de nouvelles fonctionnalités.",
-    longDesc: "Travail sur du code existant : optimisation du code mobile Android, intégration de nouvelles fonctionnalités, et amélioration du site Symfony et de l'API. Utilisation de Postman pour tester les endpoints. A développé la maîtrise du développement mobile/web et de la gestion de projet sur du code legacy.",
-    tech: ['Java', 'Android Studio', 'Symfony', 'JavaScript', 'Postman'],
-    link: null, github: null,
-  },
-  {
-    id: 'chaos-pizza', icon: 'git-branch',
-    title: 'Chaos Pizza — CI/CD',
-    subtitle: 'Pipeline GitLab + SonarQube',
-    category: 'acad', status: 'done', year: '2025', featured: false, semester: 'S5',
-    desc: "Pipeline CI/CD GitLab avec runner local, SonarQube pour la qualité de code, déploiement automatisé pour une API Node.js.",
-    longDesc: "Mise en place d'un pipeline CI/CD complet sur GitLab avec runner local, intégration SonarQube pour les métriques de qualité (coverage, code smells, duplication), et déploiement automatisé de l'API Node.js.",
-    tech: ['GitLab CI', 'SonarQube', 'Node.js', 'Docker'],
-    link: null, github: null,
-  },
-  {
-    id: 'minesweeper', icon: 'bomb',
-    title: 'Démineur Flutter',
-    subtitle: 'TP02 — Riverpod 3',
-    category: 'acad', status: 'done', year: '2025', featured: false, semester: 'S5',
-    desc: "App démineur Flutter refactorisée avec Riverpod 3, Notifier/NotifierProvider. Architecture claire séparant logique métier et présentation.",
-    longDesc: "Refactoring complet d'une app Flutter minesweeper pour utiliser Riverpod 3 avec les nouveaux providers typés. Architecture en couches : domaine, state, et UI. Tests unitaires sur la logique de jeu.",
-    tech: ['Flutter', 'Dart', 'Riverpod 3'],
-    link: null, github: null,
-  },
-  {
-    id: 'antlr4', icon: 'braces',
-    title: 'Interpréteur ANTLR4',
-    subtitle: 'R6.REAL.08 — Langage vectoriel',
-    category: 'acad', status: 'done', year: '2026', featured: false, semester: 'S6',
-    desc: "Analyse syntaxique d'un langage vectoriel avec ANTLR4 en Java. Visiteur complet pour interpréter les expressions.",
-    longDesc: "Projet d'analyse syntaxique (R6.REAL.08) : implémentation d'une grammaire ANTLR4 pour un langage vectoriel, puis d'un visiteur Java complet pour interpréter les expressions vectorielles, boucles et conditions.",
-    tech: ['Java', 'ANTLR4'],
-    link: null, github: null,
-  },
-  {
-    id: 'obsidian', icon: 'network',
-    title: 'Obsidian — Gestion des connaissances',
-    subtitle: 'Système de notes personnelles',
-    category: 'perso', status: 'wip', year: '2022 – présent', featured: false, semester: null,
-    desc: "Base de plus de 1000 notes interconnectées couvrant la programmation, les neurosciences et la productivité. Utilisation avancée des plugins Obsidian.",
-    longDesc: "Système personnel de gestion des connaissances construit avec Obsidian. Plus de 1000 notes structurées et interconnectées dans des domaines variés : programmation, neurosciences et productivité. Utilisation avancée de plugins pour automatiser l'organisation et la navigation.",
-    tech: ['Obsidian', 'Markdown'],
-    link: null,
-    github: 'https://github.com/thomas26215/Obsidian',
-  },
-  {
-    id: 'sae-gestion', icon: 'calendar',
-    title: 'SAÉ Gestion de Projet',
-    subtitle: 'Flutter + SQLite',
-    category: 'acad', status: 'done', year: '2026', featured: false, semester: 'S6',
-    desc: "Application Flutter de gestion de projet : groupes, calendrier, réservation de salles. Interface complète multi-écrans avec SQLite.",
-    longDesc: "SAÉ Flutter complète avec SQLite local : gestion de groupes de travail, calendrier de réunions, système de réservation de salles, et exports. Interface multi-écrans avec navigation imbriquée.",
-    tech: ['Flutter', 'Dart', 'SQLite'],
-    link: null, github: null,
+    subtitle: 'Site HTML/CSS de présentation',
+    summary: 'Site HTML/CSS présentant IBM à des étudiants : recueil des besoins, maquette et développement, en tant que chef de développement.',
+    category: 'acad', status: 'done', year: '2023', semester: 'S1',
+    team: 'Projet d’équipe',
+    tech: ['HTML', 'CSS', 'Git'],
+    body: ['Recueil des besoins du client, maquette sur Whimsical puis développement du site, qui met en valeur les contributions économiques, technologiques et environnementales d’IBM. Rôle de chef de développement, avec répartition des tâches.'],
   },
 ]
 
-// ─── HELPERS ──────────────────────────────────────────────────────────────────
+// ─── LIBELLÉS ─────────────────────────────────────────────────────────────────
 
 export const navLinks = [
-  { to: '/',         label: 'Accueil' },
   { to: '/projets',  label: 'Projets' },
   { to: '/parcours', label: 'Parcours' },
+  { to: '/contact',  label: 'Contact' },
 ]
+
+export const categoryLabels = { perso: 'Personnel', stage: 'Stage', acad: 'Formation' }
+export const statusLabels   = { prod: 'En production', wip: 'En cours', done: 'Terminé', proto: 'Prototype' }
+export const linkLabels     = {
+  appstore:  'App Store',
+  playstore: 'Google Play',
+  site:      'Site web',
+  github:    'Code source',
+  download:  'Télécharger',
+}
+export const linkIcons = { appstore: 'apple', playstore: 'google-play', site: 'globe', github: 'github', download: 'download' }
 
 // Du plus récent au plus ancien
 export const semesters = ['S6', 'S5', 'S4', 'S3', 'S2', 'S1']
 export const semesterLabels = {
-  S1:'Semestre 1', S2:'Semestre 2', S3:'Semestre 3',
-  S4:'Semestre 4', S5:'Semestre 5', S6:'Semestre 6',
+  S1: 'Semestre 1', S2: 'Semestre 2', S3: 'Semestre 3',
+  S4: 'Semestre 4', S5: 'Semestre 5', S6: 'Semestre 6',
 }
 
-export const categoryLabels  = { perso:'Personnel', acad:'Académique', stage:'Stage' }
-export const statusLabels    = { prod:'En production', wip:'En cours', done:'Terminé' }
-export const parcoursTypes   = { acad:'Académique', stage:'Stage', formation:'En ligne', other:'Autre' }
-export const tagLabels       = {
-  flutter:'Flutter', vue:'Vue.js', python:'Python', firebase:'Firebase',
-  java:'Java', dart:'Dart', js:'JavaScript', node:'Node.js', sql:'SQL',
-}
+// ─── OUTILS ───────────────────────────────────────────────────────────────────
 
-// Les tags servent aussi de catégories : on ne garde que les technos pour l'affichage
-const categoryTags = new Set(['perso', 'acad', 'stage', 'formation'])
-export const techTags = (tags = []) => tags.filter(t => !categoryTags.has(t))
-
-// { S6: [...], S5: [...] } — (Object.groupBy n'existe pas avant Safari 17.4)
-export const groupBySemester = list => list.reduce((groups, p) => {
-  (groups[p.semester] ??= []).push(p)
-  return groups
-}, {})
-
-// Liens stores renseignés d'un projet (les champs vides sont ignorés)
-export const storeLinksOf = p => [
-  { label: 'App Store',   href: p.stores?.appStore },
-  { label: 'Google Play', href: p.stores?.playStore },
-].filter(s => s.href)
-
-// Tri par récence : projets en cours d'abord, puis par année de fin
+// Tri par récence : projets en cours d’abord, puis par année de fin
 function recency(p) {
   const years = (p.year.match(/\d{4}/g) || []).map(Number)
   const end = /présent/i.test(p.year) ? 9999 : Math.max(0, ...years)
   return end * 10000 + (years[0] || 0)
 }
 export const byRecency = (a, b) => recency(b) - recency(a)
+const byRank = (a, b) => (a.rank ?? 99) - (b.rank ?? 99) || byRecency(a, b)
 
-// Ordre de référence : SaaS phare, projets mis en avant, puis le reste du plus récent au plus ancien
+// Ordre de référence : projets personnels (phares d’abord), stages, puis formation du plus récent au plus ancien
 export const orderedProjects = [
-  ...projects.filter(p => p.saas),
-  ...projects.filter(p => p.featured && !p.saas),
-  ...projects.filter(p => !p.featured && !p.saas).sort(byRecency),
+  ...projects.filter(p => p.category === 'perso').sort(byRank),
+  ...projects.filter(p => p.category === 'stage').sort(byRecency),
+  ...projects.filter(p => p.category === 'acad').sort((a, b) => semesters.indexOf(a.semester) - semesters.indexOf(b.semester)),
 ]
+
+export const projectById = id => projects.find(p => p.id === id)
+
+// { S6: [...], S5: [...] } — (Object.groupBy n’existe pas avant Safari 17.4)
+export const groupBySemester = list => list.reduce((groups, p) => {
+  (groups[p.semester] ??= []).push(p)
+  return groups
+}, {})
+
+// Liens d’un projet, avec libellé et icône
+export const linksOf = p => (p.links ?? []).filter(l => l.href).map(l => ({
+  ...l,
+  label: l.label ?? linkLabels[l.type],
+  icon: linkIcons[l.type] ?? 'arrow-up-right',
+}))
+
+export const hostname = url => new URL(url).hostname.replace(/^www\./, '')
