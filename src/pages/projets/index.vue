@@ -57,7 +57,9 @@
       <template v-if="isOverview">
         <section class="group" aria-labelledby="g-perso">
           <h2 id="g-perso" class="group-title">Projets personnels <span class="group-count">{{ perso.length }}</span></h2>
-          <ProjectGrid :projects="perso" />
+          <!-- Projets phares (avec captures) en grand, deux par ligne, puis les autres -->
+          <ProjectGrid :projects="persoFeatured" :columns="2" class="featured-grid" />
+          <ProjectGrid :projects="persoOthers" />
         </section>
 
         <section class="group" aria-labelledby="g-stage">
@@ -179,6 +181,8 @@ const results = computed(() => matching.value.filter(p =>
 // ── Vue d'ensemble (aucun filtre, aucune recherche) ──
 const isOverview = computed(() => cat.value === 'all' && !search.value.trim())
 const perso    = orderedProjects.filter(p => p.category === 'perso')
+const persoFeatured = perso.filter(p => p.featured)
+const persoOthers   = perso.filter(p => !p.featured)
 const stages   = orderedProjects.filter(p => p.category === 'stage')
 const academic = orderedProjects.filter(p => p.category === 'acad')
 
@@ -195,6 +199,9 @@ const resultsLabel = computed(() => {
 </script>
 
 <style scoped>
+.featured-grid {
+  margin-bottom: var(--space-4);
+}
 .projects-page {
   padding-bottom: var(--section-y);
 }

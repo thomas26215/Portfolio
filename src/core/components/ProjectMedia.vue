@@ -27,10 +27,10 @@
     <img
       v-else-if="kind === 'wide'"
       class="wide"
-      :src="items[0].src"
+      :src="wideShot.src"
       alt=""
-      :width="items[0].w"
-      :height="items[0].h"
+      :width="wideShot.w"
+      :height="wideShot.h"
       loading="lazy"
       decoding="async"
     />
@@ -52,6 +52,8 @@ const props = defineProps({
 
 const items = computed(() => props.project.media?.items ?? [])
 const kind  = computed(() => (items.value.length ? props.project.media.kind : 'cover'))
+// Image paysage : l'affiche du projet si elle existe (ex. illustration des magasins), sinon la première capture
+const wideShot = computed(() => props.project.media?.cover ?? items.value[0])
 // Trois écrans (choisis par media.highlight), le principal au milieu : [2e, 1er, 3e]
 const phoneShots = computed(() => {
   const pick = props.project.media?.highlight ?? [0, 1, 2]

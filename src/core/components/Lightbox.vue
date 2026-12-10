@@ -1,4 +1,4 @@
-<!-- Visionneuse plein écran des captures : flèches du clavier, balayage, Échap pour fermer -->
+<!-- Visionneuse plein écran des captures (et d'une vidéo) : flèches du clavier, balayage, Échap pour fermer -->
 <template>
   <dialog
     ref="dialog"
@@ -11,8 +11,19 @@
     @touchstart.passive="onTouchStart"
     @touchend="onTouchEnd"
   >
-    <figure v-if="current" class="lb-figure">
-      <img :key="current.src" :src="current.src" :alt="current.alt" :width="current.w" :height="current.h" />
+    <!-- Monté seulement visionneuse ouverte : une vidéo s'arrête à la fermeture ou en changeant d'image -->
+    <figure v-if="current && isOpen" class="lb-figure">
+      <video
+        v-if="current.video"
+        :key="current.video"
+        :src="current.video"
+        :poster="current.poster"
+        :aria-label="current.alt"
+        controls
+        autoplay
+        playsinline
+      />
+      <img v-else :key="current.src" :src="current.src" :alt="current.alt" :width="current.w" :height="current.h" />
       <figcaption>
         <span>{{ current.alt }}</span>
         <span v-if="items.length > 1" class="lb-count">{{ index + 1 }} / {{ items.length }}</span>
@@ -44,10 +55,12 @@ const props = defineProps({
 
 const dialog = ref(null)
 const index = ref(0)
+const isOpen = ref(false)
 const current = computed(() => props.items[index.value])
 
 function open(i = 0) {
   index.value = i
+  isOpen.value = true
   dialog.value?.showModal()
   document.documentElement.style.overflow = 'hidden'
 }
@@ -55,13 +68,17 @@ function close() {
   dialog.value?.close()
 }
 function onClose() {
+  isOpen.value = false
   document.documentElement.style.overflow = ''
 }
 function go(step) {
   const n = props.items.length
   index.value = (index.value + step + n) % n
 }
+// Sur la vidéo, les flèches servent à avancer ou reculer dans le film
+const onVideo = e => Boolean(e.target?.closest?.('video'))
 function onKey(e) {
+  if (onVideo(e)) return
   if (e.key === 'ArrowLeft') go(-1)
   else if (e.key === 'ArrowRight') go(1)
 }
@@ -71,7 +88,7 @@ function onClick(e) {
 }
 
 let startX = null
-const onTouchStart = e => (startX = e.touches[0].clientX)
+const onTouchStart = e => (startX = onVideo(e) ? null : e.touches[0].clientX)
 function onTouchEnd(e) {
   if (startX === null) return
   const dx = e.changedTouches[0].clientX - startX
@@ -131,6 +148,17 @@ defineExpose({ open })
 }
 .lb-phone .lb-figure img {
   border-radius: 28px;
+}
+.lb-figure video {
+  display: block;
+  width: 100%;
+  max-width: calc((100dvh - 140px) * 16 / 9);
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r-md);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-pop);
+  background: #000;
+  animation: lb-in 0.25s var(--ease);
 }
 .lb-figure figcaption {
   display: flex;

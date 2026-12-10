@@ -27,35 +27,33 @@
       </div>
     </header>
 
-    <!-- ── Captures ── -->
-    <section v-if="shots.length" v-reveal class="detail-media" :class="`media-${project.media.kind}`" aria-labelledby="media-title">
+    <!-- ── Bande-annonce et captures : une seule rangée qui défile ── -->
+    <section v-if="viewer.length" v-reveal class="detail-media" :class="`media-${project.media.kind}`" aria-labelledby="media-title">
       <h2 id="media-title" class="sr-only">Captures</h2>
 
-      <template v-if="project.media.kind === 'phone'">
-        <div class="container gallery-head">
-          <p class="gallery-hint">{{ shots.length }} écrans · touchez une capture pour l’agrandir</p>
-          <div class="gallery-nav">
-            <button type="button" class="icon-btn" aria-label="Faire défiler vers la gauche" @click="scrollShots(-1)">
-              <Icon name="chevron-left" :size="18" />
-            </button>
-            <button type="button" class="icon-btn" aria-label="Faire défiler vers la droite" @click="scrollShots(1)">
-              <Icon name="chevron-right" :size="18" />
-            </button>
-          </div>
+      <div class="container gallery-head">
+        <p class="gallery-hint">{{ galleryHint }}</p>
+        <div class="gallery-nav">
+          <button type="button" class="icon-btn" aria-label="Faire défiler vers la gauche" @click="scrollShots(-1)">
+            <Icon name="chevron-left" :size="18" />
+          </button>
+          <button type="button" class="icon-btn" aria-label="Faire défiler vers la droite" @click="scrollShots(1)">
+            <Icon name="chevron-right" :size="18" />
+          </button>
         </div>
-        <ul ref="scroller" class="phone-shots">
-          <li v-for="(s, i) in shots" :key="s.src">
-            <button type="button" class="shot" :aria-label="`Agrandir : ${s.alt}`" @click="lightbox.open(i)">
-              <img :src="s.src" :alt="s.alt" :width="s.w" :height="s.h" loading="lazy" decoding="async" />
-            </button>
-          </li>
-        </ul>
-      </template>
-
-      <ul v-else class="container wide-shots">
+      </div>
+      <ul ref="scroller" class="strip" :class="`strip-${project.media.kind}`">
+        <!-- La bande-annonce : son affiche ici, le film dans la visionneuse (rien n'est chargé avant le clic) -->
+        <li v-if="video">
+          <button type="button" class="shot shot-video" :aria-label="`Lire : ${video.title}`" @click="lightbox.open(0)">
+            <img :src="project.media.cover.src" alt="" :width="project.media.cover.w" :height="project.media.cover.h" decoding="async" />
+            <span class="shot-play" aria-hidden="true"><Icon name="play" :size="26" /></span>
+            <span class="shot-label">{{ video.title }}<template v-if="video.duration"> · {{ video.duration }}</template></span>
+          </button>
+        </li>
         <li v-for="(s, i) in shots" :key="s.src">
-          <button type="button" class="shot" :aria-label="`Agrandir : ${s.alt}`" @click="lightbox.open(i)">
-            <img :src="s.src" :alt="s.alt" :width="s.w" :height="s.h" :loading="i ? 'lazy' : undefined" decoding="async" />
+          <button type="button" class="shot" :aria-label="`Agrandir : ${s.alt}`" @click="lightbox.open(i + (video ? 1 : 0))">
+            <img :src="s.src" :alt="s.alt" :width="s.w" :height="s.h" loading="lazy" decoding="async" />
           </button>
         </li>
       </ul>
@@ -155,7 +153,7 @@
       </section>
     </div>
 
-    <Lightbox v-if="shots.length" ref="lightbox" :items="shots" :kind="project.media.kind" />
+    <Lightbox v-if="viewer.length" ref="lightbox" :items="viewer" :kind="project.media.kind" />
   </article>
 
   <NotFound v-else title="Projet introuvable" message="Ce projet n’existe pas ou a été renommé." />
@@ -181,6 +179,21 @@ const scroller = ref(null)
 
 const project  = computed(() => orderedProjects.find(p => p.id === route.params.id))
 const shots    = computed(() => project.value?.media?.items ?? [])
+const video    = computed(() => project.value?.media?.video ?? null)
+// Ce que montre la visionneuse : la bande-annonce d'abord, puis les captures
+const viewer   = computed(() => {
+  const m = project.value?.media
+  const film = video.value && m.cover
+    ? [{ video: video.value.src, poster: m.cover.src, alt: `${video.value.title} de ${project.value.title}` }]
+    : []
+  return [...film, ...shots.value]
+})
+const galleryHint = computed(() => {
+  const n = shots.value.length
+  if (project.value?.media?.kind === 'phone') return `${n} écrans · touchez une capture pour l’agrandir`
+  const images = `${n} image${n > 1 ? 's' : ''}`
+  return `${video.value ? `${video.value.title} et ${images}` : images} · touchez une image pour l’agrandir`
+})
 const hasLinks = computed(() => !!project.value && linksOf(project.value).length > 0)
 const frame    = computed(() => {
   const p = project.value
@@ -321,7 +334,8 @@ const related = computed(() => {
   display: flex;
   gap: var(--space-2);
 }
-.phone-shots {
+/* Une seule rangée qui défile, alignée sur le contenu et qui déborde jusqu'au bord de l'écran */
+.strip {
   --edge: max(var(--gutter), calc((100% - var(--container)) / 2));
   display: flex;
   gap: var(--space-4);
@@ -331,9 +345,15 @@ const related = computed(() => {
   scroll-snap-type: x mandatory;
   scrollbar-width: thin;
 }
-.phone-shots li {
-  flex: 0 0 clamp(170px, 22vw, 236px);
+.strip li {
   scroll-snap-align: start;
+}
+.strip-phone li {
+  flex: 0 0 clamp(170px, 22vw, 236px);
+}
+/* Images paysage : une rangée basse, trois à quatre images visibles */
+.strip-wide li {
+  flex: 0 0 clamp(240px, 26vw, 360px);
 }
 .shot {
   display: block;
@@ -352,20 +372,59 @@ const related = computed(() => {
   width: 100%;
   height: auto;
 }
-.phone-shots .shot {
+.strip-phone .shot {
   border-radius: 12% / 5.6%;
 }
+.strip-wide .shot {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--r-md);
+}
+.strip-wide .shot img {
+  height: 100%;
+  object-fit: cover;
+}
 
-.wide-shots {
+/* Vignette de la bande-annonce : son affiche, un bouton lecture et sa durée */
+.shot-video {
+  position: relative;
+  cursor: pointer;
+}
+.shot-play {
+  position: absolute;
+  inset: 0;
+  width: 56px;
+  height: 56px;
+  margin: auto;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-4);
+  place-items: center;
+  border-radius: var(--r-full);
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: rgba(2, 6, 14, 0.6);
+  color: #fff;
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  transition: transform 0.25s var(--ease), background-color 0.25s, color 0.25s;
 }
-.wide-shots li:first-child {
-  grid-column: 1 / -1;
+.shot-play :deep(svg) {
+  margin-left: 3px;
 }
-.wide-shots .shot {
-  border-radius: var(--r-lg);
+.shot-video:hover .shot-play,
+.shot-video:focus-visible .shot-play {
+  transform: scale(1.08);
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.shot-label {
+  position: absolute;
+  left: var(--space-3);
+  bottom: var(--space-3);
+  padding: 2px var(--space-3);
+  border-radius: var(--r-full);
+  background: rgba(2, 6, 14, 0.72);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: #fff;
 }
 
 /* ── Chiffres ── */
@@ -610,8 +669,7 @@ const related = computed(() => {
     align-items: flex-start;
     gap: var(--space-4);
   }
-  .points,
-  .wide-shots {
+  .points {
     grid-template-columns: minmax(0, 1fr);
   }
   .gallery-nav {
