@@ -68,7 +68,7 @@
         label="Projets phares"
         title="Des produits conçus de bout en bout"
         title-id="featured-title"
-        lead="Conception, développement, tests et publication : trois projets personnels menés seul, du premier écran à la mise en ligne."
+        lead="Conception, développement, tests et publication : quatre projets personnels, dont trois menés seul, du premier écran à la mise en ligne."
       >
         <RouterLink to="/projets" class="link-arrow">Tous les projets ({{ projects.length }}) <Icon name="arrow-right" :size="16" /></RouterLink>
       </SectionHead>
